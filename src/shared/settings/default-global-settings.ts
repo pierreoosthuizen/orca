@@ -218,7 +218,7 @@ export function buildDefaultSettings(args: {
     diffCollapseUnchangedRegions: false,
     combinedDiffFileTreeVisibleByDefault: false,
     prBotAuthorOverrides: [],
-    promptCacheTimerEnabled: false,
+    promptCacheTimerEnabled: true,
     promptCacheTtlMs: 300_000,
     codexManagedAccounts: [],
     activeCodexManagedAccountId: null,
