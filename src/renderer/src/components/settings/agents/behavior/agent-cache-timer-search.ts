@@ -16,7 +16,23 @@ export const getAgentCacheTimerSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.general.search.585beac3f8', 'ttl'),
       ...translateSearchKeyword('auto.components.settings.general.search.95b63edde7', 'claude'),
       ...translateSearchKeyword('auto.components.settings.general.search.660528b048', 'cost'),
-      ...translateSearchKeyword('auto.components.settings.general.search.3462308bd3', 'tokens')
+      ...translateSearchKeyword('auto.components.settings.general.search.3462308bd3', 'tokens'),
+      ...translateSearchKeyword(
+        'auto.components.settings.agents.behavior.agent.cache.timer.search.22b69d6e17',
+        'display'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.agents.behavior.agent.cache.timer.search.6f18048a3d',
+        'colour'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.agents.behavior.agent.cache.timer.search.9663908811',
+        'count down'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.agents.behavior.agent.cache.timer.search.d66c51c91c',
+        'expired'
+      )
     ]
   }
 ])

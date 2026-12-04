@@ -223,6 +223,7 @@ export function buildDefaultSettings(args: {
     prBotAuthorOverrides: [],
     promptCacheTimerEnabled: true,
     promptCacheTtlMs: 300_000,
+    promptCacheTimerDisplay: 'chip',
     codexManagedAccounts: [],
     activeCodexManagedAccountId: null,
     activeCodexManagedAccountIdsByRuntime: { host: null, wsl: {} },

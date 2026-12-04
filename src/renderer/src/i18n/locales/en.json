@@ -8858,6 +8858,21 @@
             "6437a8c253": "Sky",
             "fc3b92756c": "Blue",
             "52e3c6e2a4": "Neutral"
+          },
+          "card": {
+            "activity": {
+              "worktree": {
+                "card": {
+                  "compact": {
+                    "agent": {
+                      "row": {
+                        "525ad2ec19": "Expired"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "worktree": {
@@ -10102,7 +10117,12 @@
           "80c454e8a6": "Match this to your provider's cache TTL.",
           "915265188a": "Prompt cache timer",
           "988e060497": "Cache timer",
-          "eec81ddfee": "Timer duration"
+          "eec81ddfee": "Timer duration",
+          "c40b59edb9": "Sidebar display",
+          "a96e1abf23": "Show the cache time left on the agent row, coloured by how much remains.",
+          "a36046a6b9": "Countdown chip",
+          "f23e2669e8": "Coloured age, counting up",
+          "a1afcc2ab2": "Coloured age, counting down"
         },
         "GeneralEditorSettingsSection": {
           "f80603d293": "Show markdown note controls in every markdown view and include markdown notes in agent handoff actions.",
@@ -11781,6 +11801,20 @@
             "checks": "checks",
             "1523c4190f": "Agent runtime",
             "788559d398": "Agent permissions"
+          },
+          "behavior": {
+            "agent": {
+              "cache": {
+                "timer": {
+                  "search": {
+                    "22b69d6e17": "display",
+                    "6f18048a3d": "colour",
+                    "9663908811": "count down",
+                    "d66c51c91c": "expired"
+                  }
+                }
+              }
+            }
           }
         },
         "appearance": {

@@ -110,6 +110,59 @@ export function AgentCacheTimerSection({
           </Select>
         </SearchableSetting>
       )}
+
+      {settings.promptCacheTimerEnabled && (
+        <SearchableSetting
+          title={t('auto.components.settings.AgentCacheTimerSection.c40b59edb9', 'Sidebar display')}
+          description={t(
+            'auto.components.settings.AgentCacheTimerSection.a96e1abf23',
+            'Show the cache time left on the agent row, coloured by how much remains.'
+          )}
+          keywords={['cache', 'timer', 'display', 'colour', 'color', 'count down', 'expired']}
+          className="flex items-center justify-between gap-4 py-3 pl-7"
+        >
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <Label>
+              {t('auto.components.settings.AgentCacheTimerSection.c40b59edb9', 'Sidebar display')}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'auto.components.settings.AgentCacheTimerSection.a96e1abf23',
+                'Show the cache time left on the agent row, coloured by how much remains.'
+              )}
+            </p>
+          </div>
+          <Select
+            value={settings.promptCacheTimerDisplay}
+            onValueChange={(v) => {
+              if (v === 'chip' || v === 'age-up' || v === 'age-down') {
+                updateSettings({ promptCacheTimerDisplay: v })
+              }
+            }}
+          >
+            <SelectTrigger size="sm" className="w-[270px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="chip">
+                {t('auto.components.settings.AgentCacheTimerSection.a36046a6b9', 'Countdown chip')}
+              </SelectItem>
+              <SelectItem value="age-up">
+                {t(
+                  'auto.components.settings.AgentCacheTimerSection.f23e2669e8',
+                  'Coloured age, counting up'
+                )}
+              </SelectItem>
+              <SelectItem value="age-down">
+                {t(
+                  'auto.components.settings.AgentCacheTimerSection.a1afcc2ab2',
+                  'Coloured age, counting down'
+                )}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </SearchableSetting>
+      )}
     </SettingsGroup>
   )
 }
