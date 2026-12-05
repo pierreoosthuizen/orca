@@ -101,6 +101,12 @@ describe('terminal path helpers', () => {
       expect(location('Makefile:12: *** missing separator.  Stop.')).toEqual([
         { pathText: 'Makefile', line: 12, column: null, displayText: 'Makefile:12' }
       ])
+      expect(location('pkg/mod.py:1:0: C0114: Missing module docstring')).toEqual([
+        { pathText: 'pkg/mod.py', line: 1, column: null, displayText: 'pkg/mod.py:1:0' }
+      ])
+      expect(location('src/a.ts:0:0: Parsing error')).toEqual([
+        { pathText: 'src/a.ts', line: null, column: null, displayText: 'src/a.ts:0:0' }
+      ])
     })
   })
 
@@ -269,6 +275,37 @@ describe('terminal path helpers', () => {
     expect(links).toEqual([])
     expect(guesses.map((link) => link.pathText)).toEqual(['console.log'])
   })
+
+  it.each([
+    ['.', '.'],
+    ['\\)', ')']
+  ])('preserves filename punctuation %s in a Markdown file URI', (suffix, filenameSuffix) => {
+    const destination = `file:///tmp/report.md${suffix}`
+    expect(extractTerminalFileLinks(`[Open report](${destination})`)).toEqual([
+      {
+        pathText: `/tmp/report.md${filenameSuffix}`,
+        line: null,
+        column: null,
+        startIndex: 14,
+        endIndex: 14 + destination.length,
+        displayText: destination
+      }
+    ])
+  })
+
+  it.each([
+    ['src/a.ts#L10C5', 'src/a.ts', 10, 5],
+    ['/tmp/a.ts#L10C5-L12', '/tmp/a.ts', 10, 5],
+    ['/tmp/a.ts#L10', '/tmp/a.ts', 10, null],
+    ['src/a.ts:10#L20C5', 'src/a.ts', 20, 5]
+  ])(
+    'reads the line and column of Markdown destination %s',
+    (destination, pathText, line, column) => {
+      expect(extractTerminalFileLinks(`[a.ts](${destination})`)).toMatchObject([
+        { pathText, line, column }
+      ])
+    }
+  )
 
   describe('plain-text file:// URIs', () => {
     it('does not also emit a bare-path link for the URI body', () => {
