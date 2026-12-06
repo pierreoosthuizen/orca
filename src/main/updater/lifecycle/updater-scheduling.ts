@@ -90,11 +90,14 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
     }
     this.teamPolicyCheckPending = false
     if (isForkBuild(app.getVersion())) {
-      runForkUpstreamCheck(
-        (status) => this.sendStatus(status),
-        false,
-        () => this.recordCompletedUpdateCheck()
-      )
+      runForkUpstreamCheck((status) => this.sendStatus(status), false, {
+        checked: () => this.recordCompletedUpdateCheck(),
+        // Record the attempt so focus/resume wake checks don't refetch, and back off like failed checks.
+        failed: () => {
+          this.persistLastUpdateCheckAt?.(Date.now())
+          this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+        }
+      })
       // No electron-updater outcome event follows to reschedule, so re-arm here.
       this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
       return true

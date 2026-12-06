@@ -43,11 +43,10 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
     if (isForkBuild(app.getVersion()) && !options?.localBuild) {
       // Only a chosen local build can be available or downloaded here; keep its card.
       if (this.currentStatus.state !== 'available' && this.currentStatus.state !== 'downloaded') {
-        runForkUpstreamCheck(
-          (status) => this.sendStatus(status),
-          true,
-          () => this.recordCompletedUpdateCheck()
-        )
+        runForkUpstreamCheck((status) => this.sendStatus(status), true, {
+          checked: () => this.recordCompletedUpdateCheck(),
+          failed: () => this.persistLastUpdateCheckAt?.(Date.now())
+        })
       }
       return
     }
