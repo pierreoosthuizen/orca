@@ -9,6 +9,7 @@ export type UpdateStatusLine =
   | { kind: 'held'; version: string; availableAt: number }
   | { kind: 'held-ready'; version: string }
   | { kind: 'unsupported-system' }
+  | { kind: 'fork-upstream'; version: string }
   | { kind: 'available'; version: string }
   | { kind: 'downloading'; version: string; percent: number }
   | { kind: 'ready'; version: string }
@@ -35,6 +36,7 @@ export type UpdateStatusDetails =
   | 'message'
   | 'install-block'
   | 'unsupported-system'
+  | 'fork-upstream'
   | 'externally-managed'
   | null
 
@@ -135,6 +137,15 @@ function getPrimaryModel(
           action: act('check'),
           details: 'unsupported-system',
           notesVersion: null
+        }
+      }
+      if (status.forkUpstreamUpdate) {
+        const { version } = status.forkUpstreamUpdate
+        return {
+          line: { kind: 'fork-upstream', version },
+          action: act('check'),
+          details: 'fork-upstream',
+          notesVersion: version
         }
       }
       const held = status.delayedUpdate

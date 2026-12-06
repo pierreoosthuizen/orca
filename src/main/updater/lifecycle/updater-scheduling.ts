@@ -10,6 +10,8 @@ import {
 } from './updater-state'
 import { UpdaterCheckFailure } from './updater-check-failure'
 import { getDelayedUpdateWakeDelayMs } from '../releases/updater-release-delay'
+import { isForkBuild } from '../../../shared/updater/fork-build'
+import { runForkUpstreamCheck } from '../fork/fork-upstream-check'
 
 export abstract class UpdaterScheduling extends UpdaterCheckFailure {
   protected getAutomaticRetryInterval(): number {
@@ -87,6 +89,19 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
       return false
     }
     this.teamPolicyCheckPending = false
+    if (isForkBuild(app.getVersion())) {
+      runForkUpstreamCheck((status) => this.sendStatus(status), false, {
+        checked: () => this.recordCompletedUpdateCheck(),
+        // Record the attempt so focus/resume wake checks don't refetch, and back off like failed checks.
+        failed: () => {
+          this.persistLastUpdateCheckAt?.(Date.now())
+          this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+        }
+      })
+      // No electron-updater outcome event follows to reschedule, so re-arm here.
+      this.scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
+      return true
+    }
     // Set the campaign before events; persist its ID so the card remains dismissible after relaunch.
     this.activeUpdateNudgeId = nudgeId
     // Track launch before delayed checking events so rapid focus/resume cannot start duplicates.

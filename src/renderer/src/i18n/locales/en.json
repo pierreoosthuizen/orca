@@ -2550,6 +2550,7 @@
         "heldNarrow": "{{version}} held · {{date}}",
         "available": "{{version}} available",
         "latestForMac": "Latest for this Mac",
+        "forkUpstream": "{{version}} released since build",
         "ready": "{{version}} ready",
         "installing": "Installing {{version}}…",
         "installOnQuit": "Quit to install",
@@ -32377,6 +32378,11 @@
     "discussionAction": "Join the discussion",
     "checkAction": "Check compatibility",
     "settingsStatus": "Orca {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac."
+  },
+  "forkBuildUpdate": {
+    "notificationTitle": "Upstream Orca {{version}} released since this build",
+    "notificationBody": "This is a fork build. Run /update-orca-fork to merge upstream and rebuild.",
+    "settingsStatus": "Upstream Orca {{version}} was released since this build was made. This fork build does not take in-app updates: run /update-orca-fork to merge upstream and rebuild."
   },
   "remoteHostBrowserControl": {
     "title": "{{host}} is controlling a browser tab",

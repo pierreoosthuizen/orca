@@ -69,13 +69,16 @@ export function UpdateCard(): React.JSX.Element | null {
 
   const shouldAutoDismissLatest =
     status.state === 'not-available' && 'userInitiated' in status && Boolean(status.userInitiated)
+  // The fork notice is an instruction to act on, not a confirmation, so give it time to be read.
+  const latestDismissMs =
+    status.state === 'not-available' && status.forkUpstreamUpdate ? 15000 : 3000
   useEffect(() => {
     if (!shouldAutoDismissLatest) {
       return
     }
-    const timer = window.setTimeout(() => setAutoDismissed(true), 3000)
+    const timer = window.setTimeout(() => setAutoDismissed(true), latestDismissMs)
     return () => window.clearTimeout(timer)
-  }, [shouldAutoDismissLatest])
+  }, [shouldAutoDismissLatest, latestDismissMs])
   const installRequestPending = useRef(false)
   const requestInstall = useCallback((target: RetainedUpdateTarget | null): void => {
     if (installRequestPending.current) {
