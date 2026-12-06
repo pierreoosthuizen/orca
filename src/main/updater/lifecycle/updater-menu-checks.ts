@@ -11,6 +11,8 @@ import { UpdaterCodedError } from './updater-coded-error'
 import { UpdaterScheduling } from './updater-scheduling'
 import { isPendingTeamRestart, ReleaseFeedPreflightError } from './updater-state'
 import type { UpdateCheckVariant } from './updater-types'
+import { isForkBuild } from '../../../shared/updater/fork-build'
+import { runForkUpstreamCheck } from '../fork/fork-upstream-check'
 
 export abstract class UpdaterMenuChecks extends UpdaterScheduling {
   protected checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
@@ -35,6 +37,18 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
         ...updaterCodedMessage('teamUpdatePolicy'),
         userInitiated: true
       })
+      return
+    }
+    // Local build switching installs from a manifest on disk, so fork builds keep it.
+    if (isForkBuild(app.getVersion()) && !options?.localBuild) {
+      // Only a chosen local build can be available or downloaded here; keep its card.
+      if (this.currentStatus.state !== 'available' && this.currentStatus.state !== 'downloaded') {
+        runForkUpstreamCheck(
+          (status) => this.sendStatus(status),
+          true,
+          () => this.recordCompletedUpdateCheck()
+        )
+      }
       return
     }
     if (

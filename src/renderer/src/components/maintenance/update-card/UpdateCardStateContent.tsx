@@ -63,17 +63,24 @@ export function UpdateCardStateContent({
   }
   if (status.state === 'not-available') {
     const unsupported = status.unsupportedSystemUpdate
+    const forkUpstream = status.forkUpstreamUpdate
     return (
       <UpdateCheckFeedback
         icon="check"
         text={
-          unsupported
+          forkUpstream
             ? t(
-                'macosUpdateRequirement.settingsStatus',
-                'Orca {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
-                { version: unsupported.version, macos: unsupported.minimumMacosVersion }
+                'forkBuildUpdate.settingsStatus',
+                'Upstream Orca {{version}} was released since this build was made. This fork build does not take in-app updates: run /update-orca-fork to merge upstream and rebuild.',
+                { version: forkUpstream.version }
               )
-            : t('auto.components.UpdateCard.ea2a41adbe', "You're on the latest version.")
+            : unsupported
+              ? t(
+                  'macosUpdateRequirement.settingsStatus',
+                  'Orca {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
+                  { version: unsupported.version, macos: unsupported.minimumMacosVersion }
+                )
+              : t('auto.components.UpdateCard.ea2a41adbe', "You're on the latest version.")
         }
       />
     )

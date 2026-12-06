@@ -69,6 +69,12 @@ function lineCopy(line: UpdateStatusLine, t: Translate, intlLocale: string): Lin
       }
     case 'unsupported-system':
       return { full: t('settings.about.status.latestForMac', 'Latest for this Mac') }
+    case 'fork-upstream':
+      return {
+        full: t('settings.about.status.forkUpstream', '{{version}} released since build', {
+          version: line.version
+        })
+      }
     case 'downloading':
       return {
         full: t('settings.about.status.downloadingPercent', 'Downloading {{percent}}', {

@@ -47,7 +47,8 @@ export function statusesEqual(left: UpdateStatus, right: UpdateStatus): boolean 
         left.delayedUpdate?.delayDays === right.delayedUpdate?.delayDays &&
         left.unsupportedSystemUpdate?.version === right.unsupportedSystemUpdate?.version &&
         left.unsupportedSystemUpdate?.minimumMacosVersion ===
-          right.unsupportedSystemUpdate?.minimumMacosVersion
+          right.unsupportedSystemUpdate?.minimumMacosVersion &&
+        left.forkUpstreamUpdate?.version === right.forkUpstreamUpdate?.version
       )
     case 'available':
       return (

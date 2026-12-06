@@ -56,6 +56,14 @@ export function detailsText(
             }
           )
         : null
+    case 'fork-upstream':
+      return status.state === 'not-available' && status.forkUpstreamUpdate
+        ? t(
+            'forkBuildUpdate.settingsStatus',
+            'Upstream Orca {{version}} was released since this build was made. This fork build does not take in-app updates: run /update-orca-fork to merge upstream and rebuild.',
+            { version: status.forkUpstreamUpdate.version }
+          )
+        : null
     case 'externally-managed':
       return status.state === 'available'
         ? t(

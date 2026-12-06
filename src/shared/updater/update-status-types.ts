@@ -106,6 +106,8 @@ export type UpdateStatus = (
       delayedUpdate?: DelayedUpdate
       /** Optional so older paired clients keep rendering "up to date". */
       unsupportedSystemUpdate?: UnsupportedSystemUpdate
+      /** Fork builds only: a newer upstream stable release to merge and rebuild from. */
+      forkUpstreamUpdate?: { version: string }
     }
   | { state: 'downloading'; percent: number; version: string; activeNudgeId?: string }
   | {
