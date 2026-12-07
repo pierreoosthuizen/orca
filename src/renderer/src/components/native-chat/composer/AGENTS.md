@@ -10,6 +10,8 @@ below it, must consider every component around it:
 - goal banner
 - question card (replaces the composer; the goal banner hides while it shows)
 - queued messages
+- handoff "Waiting on you" band (`../handoff-cards/NativeChatWaitingBand.tsx`), between the queued
+  messages and the composer; hidden while a question card stands in
 - the composer itself (`editor/NativeChatComposerField.tsx`)
 - the usage-limit card (`../usage/NativeChatUsageLimitCard.tsx`), joined to the top of the composer or of the
   question card standing in for it (`../pane/dock/native-chat-dock-joined-card.tsx`)

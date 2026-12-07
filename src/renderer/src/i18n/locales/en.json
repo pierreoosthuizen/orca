@@ -24405,6 +24405,33 @@
         "copyRemoteImageUrl": "Copy image URL",
         "loadRemoteImage": "Load image",
         "openRemoteImageInBrowser": "Open in browser"
+      },
+      "handoff": {
+        "sending": "Sending",
+        "done": "Done",
+        "closeCard": "Close card",
+        "sendAndClose": "Send and close",
+        "send": "Send",
+        "heading": "Handoff",
+        "need": "What is needed",
+        "why": "Why",
+        "steps": "Steps",
+        "stepsDone": "{{done}} of {{total}} done",
+        "decide": "Decide",
+        "review": "Review",
+        "show": "Show",
+        "open": "Open",
+        "links": "Links",
+        "run": "Run",
+        "copy": "Copy",
+        "closedLine": "Handoff {{id}} closed",
+        "pointerLine": "Handoff {{id}} · updated below",
+        "bandCount_one": "Waiting on you: {{count}} handoff",
+        "bandCount_other": "Waiting on you: {{count}} handoffs",
+        "bandShow": "Show",
+        "settingTitle": "Handoff cards in chat",
+        "settingCopy": "Shows the handoff blocks Claude writes as cards you can tick, decide on and send back, with a band above the message box while any card is open. Needs the handoffs plugin. Claude chats only.",
+        "settingSearchHandoff": "handoff"
       }
     },
     "tab": {

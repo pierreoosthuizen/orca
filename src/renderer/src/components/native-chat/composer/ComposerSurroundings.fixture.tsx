@@ -12,6 +12,7 @@ import {
   running
 } from '../tools/tasks/dock/worker-dock-stack-fixture'
 import { NativeChatUsageLimitDock } from '../usage/NativeChatUsageLimitDock'
+import { NativeChatWaitingBand } from '../handoff-cards/NativeChatWaitingBand'
 import {
   UsageLimitFixtureProviders,
   usageLimitFixtureMessages,
@@ -34,6 +35,8 @@ type Scene = {
   prompt?: 'approval' | 'folded'
   /** Chinese copy, whose times read in 24-hour form. */
   zh?: boolean | 'zh-Hant'
+  /** Handoff cards are open: the "Waiting on you" band shows above the composer. */
+  band?: boolean
 }
 
 const limitHit: UsageLimitFixtureState = {
@@ -138,9 +141,48 @@ async function showJumpToLatest(frame: HTMLElement): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 100))
 }
 
+// The band shares the composer's edges, ends above it and overlaps no other dock row.
+function measureWaitingBand(frame: HTMLElement): void {
+  const band = frame.querySelector('[data-native-chat-waiting-band] .rounded-lg')
+  const composer = frame.querySelector('[data-composer-field] > div > div')
+  if (!band || !composer) {
+    if (band || composer) {
+      console.error('waiting band: band or composer missing')
+    }
+    return
+  }
+  const b = band.getBoundingClientRect()
+  const c = composer.getBoundingClientRect()
+  const rows = Array.from(frame.querySelectorAll('[data-native-chat-dock] > *'))
+    .map((row) => row.getBoundingClientRect())
+    .filter((r) => r.height > 0)
+  const overlaps = rows.some(
+    (r, i) => i > 0 && r.top < rows[i - 1]!.bottom - 0.5 && r.bottom > rows[i - 1]!.top
+  )
+  if (
+    Math.abs(b.left - c.left) > 0.5 ||
+    Math.abs(b.right - c.right) > 0.5 ||
+    b.bottom > c.top + 0.5 ||
+    overlaps
+  ) {
+    console.error(
+      `waiting band: band ${b.left},${b.right},${b.bottom} composer ${c.left},${c.right},${c.top} overlaps ${overlaps}`
+    )
+  }
+}
+
 function scene(
   width: number,
-  { open = false, question = false, bare = false, usage, stopped = true, prompt, zh = false }: Scene
+  {
+    open = false,
+    question = false,
+    bare = false,
+    usage,
+    stopped = true,
+    prompt,
+    zh = false,
+    band = false
+  }: Scene
 ) {
   return defineFixture({
     // Size the pane itself so ComponentFixtureFrame's outer padding does not steal from 320/390/720.
@@ -165,7 +207,14 @@ function scene(
                   dockTranscript: true,
                   promptReplacesComposer: true,
                   composer: <RealComposer />,
-                  promptCard: prompt ? <PromptCard kind={prompt} /> : undefined
+                  promptCard: prompt ? <PromptCard kind={prompt} /> : undefined,
+                  waitingBand: band ? (
+                    <NativeChatWaitingBand
+                      count={2}
+                      oldestTitle="Pick the hero image for the launch page"
+                      onShow={() => {}}
+                    />
+                  ) : undefined
                 }
               )}
             </NativeChatUsageLimitDock>
@@ -176,6 +225,9 @@ function scene(
     interact: async (frame) => {
       await setRendererUiLanguage(zh === 'zh-Hant' ? 'zh-Hant' : zh ? 'zh' : 'en')
       await (prompt === 'folded' ? foldQuestion(frame) : bare ? undefined : showJumpToLatest(frame))
+      if (band) {
+        measureWaitingBand(frame)
+      }
     }
   })
 }
@@ -219,4 +271,8 @@ export const zhBack720 = scene(720, { usage: back, zh: true })
 export const zhQuestion390 = scene(390, { question: true, usage: back, zh: true })
 export const zhHantLimit320 = scene(320, { usage: limitHit, zh: 'zh-Hant' })
 export const backScheduled390 = scene(390, { usage: backScheduled })
+export const band320 = scene(320, { usage: limitHit, band: true })
+export const band390 = scene(390, { usage: limitHit, band: true })
+export const band720 = scene(720, { usage: limitHit, band: true })
+export const bandQuestion390 = scene(390, { question: true, usage: back, band: true })
 export const unknownScheduled390 = scene(390, { usage: noResetScheduled })

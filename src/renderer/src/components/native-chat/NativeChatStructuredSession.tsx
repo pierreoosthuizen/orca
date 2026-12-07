@@ -3,14 +3,12 @@ import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
 import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
 import { NativeChatStructuredDockFooter } from './pane/dock/NativeChatStructuredDockFooter'
-import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
 import { useNativeChatHandOff } from './pane/actions/use-native-chat-hand-off'
 import { useNativeChatStructuredPaneNotices } from '@/components/native-chat/messages/notices/use-native-chat-structured-pane-notices'
 import { useNativeChatSessionSwapState } from './pane/ownership/use-native-chat-session-swap-state'
 import { useStructuredChatLiveSession } from './session/structured/use-structured-chat-live-session'
 import { NativeChatStructuredPromptCard } from './prompts/NativeChatStructuredPromptCard'
 import { NativeChatHistoryPlaceholder } from './host-access/NativeChatHistoryPlaceholder'
-import { NativeChatSubagentTranscripts } from './subagents/NativeChatSubagentTranscripts'
 import { NativeChatSubagentSheetLayer } from './subagents/NativeChatSubagentSheetLayer'
 import { useStructuredNativeChatSubagents } from './subagents/use-structured-native-chat-subagents'
 import { NativeChatContextClearFade } from './conversation/projection/NativeChatContextClearFade'
@@ -41,7 +39,6 @@ import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-cha
 import { useNativeChatInstallSlot } from './host-access/NativeChatInstallSlot'
 import { useNativeChatComposerError } from './composer/controls/use-native-chat-composer-notice'
 import { useNativeChatProvisionalLaunch } from './host-access/use-native-chat-provisional-launch'
-import { NativeChatRowActionsProvider } from './messages/actions/NativeChatRowActionsProvider'
 import { NativeChatQueuedMessageList } from './queue/NativeChatQueuedMessageList'
 import { cancelStructuredPrompt } from './session/structured/writes/native-chat-structured-stop-controls'
 import { useNativeChatBotHome } from './NativeChatBotHomeScope'
@@ -63,15 +60,11 @@ import { useBotForWorkspace } from '@/components/bots/bot-workspace'
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
 import { useStructuredAgentSessionStartFailureFacts } from '@/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts'
 import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
-import { NativeChatHostSetupContext } from '@/components/native-chat/host-access/native-chat-host-setup'
-import {
-  NativeChatWorkerChipHost,
-  NativeChatWorkerChipSlot
-} from './tools/tasks/dock/worker-chip-slot'
-import {
-  NativeChatWorkerApprovalTimeline,
-  nativeChatWorkerApprovalParty
-} from './worker-approvals/NativeChatWorkerApprovals'
+import { NativeChatWorkerChipHost } from './tools/tasks/dock/worker-chip-slot'
+import { NativeChatStructuredTranscript } from './NativeChatStructuredTranscript'
+import { useAppStore } from '@/store'
+import { useHandoffCards } from './handoff-cards/use-handoff-cards'
+import { NativeChatWaitingBand } from './handoff-cards/NativeChatWaitingBand'
 
 export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
   const { ownerWorktreeId, turnBot, bot: chatBot } = useBotChatOwner(props)
@@ -195,6 +188,18 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     reveal: submits,
     sendBlockedReason: hostSendGate.sendBlockedReason ?? install.sendBlockedReason
   })
+  const handoffCardsOn = useAppStore((s) => s.settings?.nativeChatHandoffCards === true)
+  const handoff = useHandoffCards({
+    enabled: handoffCardsOn,
+    sessionId: props.sessionId,
+    messages: session.messages,
+    agent: activeAgent,
+    transport,
+    isWorking: controller.isWorking,
+    fileLinkContext,
+    messageListRef: submits.messageListRef,
+    rootRef: surface.rootRef
+  })
   const continuation = useNativeChatInterruptedContinuation({
     ...controller,
     target: props.target,
@@ -276,50 +281,22 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                       pane={{ slot: install.slot, agent: activeAgent, tabId: props.tabId }}
                     />
                   ) : (
-                    <NativeChatRowActionsProvider
+                    <NativeChatStructuredTranscript
+                      handoff={handoff.value}
                       pane={activeProps}
                       chat={submits.rows}
-                      forks={forks}
-                    >
-                      <NativeChatOrcaStopContext.Provider value={continuation.view}>
-                        <NativeChatHostSetupContext.Provider value={setup}>
-                          <NativeChatWorkerApprovalTimeline
-                            party={nativeChatWorkerApprovalParty(activeProps)}
-                            target={props.target}
-                          >
-                            {(timedRows) => (
-                              <NativeChatSubagentTranscripts
-                                find={surface.find}
-                                // A rewind or a /clear replaces the conversation; switching chats reuses the list.
-                                key={transcriptResetCount}
-                                paneKey={paneKey}
-                                ref={submits.messageListRef}
-                                session={session}
-                                journalItems={controller.journalItems}
-                                journalSubmissions={controller.submissions}
-                                journalLatestTurn={controller.latestTurn}
-                                journalHostWork={controller.hostWork}
-                                subagentRoster={controller.subagentRoster}
-                                railOutline={controller.railOutline}
-                                isVisible={props.isVisible}
-                                isWorking={controller.isWorking}
-                                expandSignal={false}
-                                workingStartedAt={controller.workingStartedAt}
-                                settledTurns={controller.settledTurns}
-                                awaitingInput={prompt === null ? null : 'shown'}
-                                turnActivity={controller.turnActivity}
-                                stopping={bot.stopControls.stopping}
-                                structuredAttachments
-                                runtimeContext={imageRuntimeContext}
-                                deliveryNotices={deliveryNotices}
-                                {...{ turnBot, botHome: bot.kickoff, timedRows }}
-                                workerChip={<NativeChatWorkerChipSlot />}
-                              />
-                            )}
-                          </NativeChatWorkerApprovalTimeline>
-                        </NativeChatHostSetupContext.Provider>
-                      </NativeChatOrcaStopContext.Provider>
-                    </NativeChatRowActionsProvider>
+                      orcaStop={continuation.view}
+                      target={props.target}
+                      find={surface.find}
+                      resetCount={transcriptResetCount}
+                      listRef={submits.messageListRef}
+                      isVisible={props.isVisible}
+                      awaitingInput={prompt === null ? null : 'shown'}
+                      stopping={bot.stopControls.stopping}
+                      runtimeContext={imageRuntimeContext}
+                      {...{ forks, setup, paneKey, session, controller, deliveryNotices, turnBot }}
+                      botHome={bot.kickoff}
+                    />
                   )}
                 </NativeChatContextClearFade>
               </NativeChatWorkerChipHost>
@@ -378,6 +355,13 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 focusComposer={focusComposer}
                 editAttachTo={{ terminalTabId: props.tabId, agent: activeAgent, transport }}
               />
+              {handoffCardsOn ? (
+                <NativeChatWaitingBand
+                  count={composerShown ? handoff.open.length : 0}
+                  oldestTitle={handoff.open[0]?.title ?? ''}
+                  onShow={() => handoff.open[0] && handoff.reveal(handoff.open[0].id)}
+                />
+              ) : null}
               <NativeChatStructuredDockFooter
                 pane={activeProps}
                 paneKey={paneKey}
