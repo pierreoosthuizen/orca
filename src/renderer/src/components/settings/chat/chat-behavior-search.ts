@@ -148,6 +148,17 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
       )
     ]
   },
+  handoffCards: {
+    targetSectionId: 'chat-handoff-cards',
+    title: translate('components.native-chat.handoff.settingTitle', 'Handoff cards in chat'),
+    description: translate(
+      'components.native-chat.handoff.settingCopy',
+      'Shows the handoff blocks Claude writes as cards you can tick, decide on and send back, with a band above the message box while any card is open. Needs the handoffs plugin. Claude chats only.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('components.native-chat.handoff.settingSearchHandoff', 'handoff')
+    ]
+  },
   composerSpellcheck: {
     targetSectionId: 'chat-composer-spellcheck',
     title: translate(

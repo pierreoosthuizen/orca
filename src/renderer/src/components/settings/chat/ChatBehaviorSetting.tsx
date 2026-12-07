@@ -66,6 +66,7 @@ export function ChatBehaviorSetting({
     entries.scrollToLatestOnSend,
     entries.markNewMessages,
     entries.linkPreviews,
+    entries.handoffCards,
     entries.composerSpellcheck,
     entries.composerMarkdown,
     entries.composerDetails,
@@ -80,6 +81,7 @@ export function ChatBehaviorSetting({
   const scrollToLatestOnSend = nativeChatScrollsToLatestOnSend(settings)
   const markNewMessages = nativeChatMarksNewMessages(settings)
   const linkPreviewsEnabled = settings.nativeChatLinkPreviews !== false
+  const handoffCardsEnabled = settings.nativeChatHandoffCards === true
   const composerSpellcheckEnabled = settings.nativeChatComposerSpellcheck !== false
   const composerMarkdownEnabled = settings.nativeChatComposerMarkdown !== false
   const composerDetailsShown = settings.nativeChatComposerDetails === true
@@ -221,6 +223,20 @@ export function ChatBehaviorSetting({
             'Toggle link previews'
           )}
           onChange={() => updateSettings({ nativeChatLinkPreviews: !linkPreviewsEnabled })}
+        />
+      </SearchableSetting>
+      <SearchableSetting
+        {...entries.handoffCards}
+        id={entries.handoffCards.targetSectionId}
+        forceVisible={forceVisible}
+        className="max-w-none"
+      >
+        <SettingsSwitchRow
+          label={entries.handoffCards.title}
+          description={entries.handoffCards.description}
+          checked={handoffCardsEnabled}
+          ariaLabel={entries.handoffCards.title}
+          onChange={() => updateSettings({ nativeChatHandoffCards: !handoffCardsEnabled })}
         />
       </SearchableSetting>
       <SearchableSetting
