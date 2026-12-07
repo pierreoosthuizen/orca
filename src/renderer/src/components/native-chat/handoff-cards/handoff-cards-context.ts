@@ -4,6 +4,12 @@ import type { HandoffCardClick } from '../../../../../shared/handoff-cards/hando
 import type { HandoffReplay } from '../../../../../shared/handoff-cards/handoff-card-replay'
 import type { NativeChatFileLinkContext } from '../links/actions/native-chat-file-link-context'
 
+/** A send could only steer into the running turn, another send is out, or the host refuses sends. */
+export type HandoffSendHold =
+  | { kind: 'working' }
+  | { kind: 'busy' }
+  | { kind: 'blocked'; reason: string }
+
 export type HandoffCardsValue = {
   replay: HandoffReplay
   /** The card as the transcript left it, with the person's unsent ticks and pick on top. */
@@ -11,8 +17,8 @@ export type HandoffCardsValue = {
   /** A report for this card is out and has not shown in the transcript yet. */
   pending: (cardId: string) => boolean
   act: (cardId: string, click: HandoffCardClick) => void
-  /** False while a send could only steer into the running turn. */
-  canSend: boolean
+  /** Why sends are held right now; null when a card can send. */
+  hold: HandoffSendHold | null
   fileLinkContext: NativeChatFileLinkContext | null
 }
 

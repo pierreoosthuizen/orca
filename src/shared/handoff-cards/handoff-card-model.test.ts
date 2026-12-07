@@ -3,6 +3,7 @@ import { apply, cardAction, foldReports, isFinished, report, sendable } from './
 import { forShell, handoffReviewAction, openHow } from './handoff-card-shell'
 import { parseAnswer, type HandoffCard } from './handoff-card-parse'
 import { replayCards, type HandoffReplayMessage } from './handoff-card-replay'
+import { handoffOverlay, withHandoffOverlay } from './handoff-card-overlay'
 
 // Mod suite: ~/.claude/plugins/cache/ghosthat-studio/handoffs/1.2.1/tests/handoffs.test.tsx
 const REPLY = [
@@ -496,6 +497,78 @@ describe('handoff card model', () => {
         'Handoff h1 (Pick the 002 thumbnail): the person closed this card.\n- [ ] Open both thumbnails\n- [x] Check them at phone size\nDecision: not made yet (Lantern / Server rack / Neither).'
       )
       expect(out.card).toMatchObject({ status: 'done', isDirty: false })
+    })
+  })
+
+  describe('AC-8 unsent clicks over Claude rewrites', () => {
+    const thumbs = card(REPLY)
+    const rewrite = (decide: string): HandoffCard =>
+      apply(
+        [thumbs],
+        parseAnswer(
+          `\`\`\`handoff\ntitle: Pick the 002 thumbnail\nstep: Open both thumbnails\nstep: [x] Check them at phone size\ndecide: ${decide}\n\`\`\``
+        ),
+        2,
+        0,
+        ''
+      ).cards[0]!
+
+    it('AC-8 an unsent tick never masks a step Claude ticked in a rewrite', () => {
+      const edited = cardAction(thumbs, { kind: 'tick', index: 0 }).card
+      const overlay = handoffOverlay(thumbs, edited, 'a1\n3')
+      expect(overlay).toEqual({
+        revision: 'a1\n3',
+        steps: [{ index: 0, text: 'Open both thumbnails', isDone: true }]
+      })
+      const merged = withHandoffOverlay(
+        rewrite('Lantern | Server rack | Neither'),
+        overlay,
+        'a2\n1'
+      )
+      expect(merged.steps).toEqual([
+        { text: 'Open both thumbnails', isDone: true },
+        { text: 'Check them at phone size', isDone: true }
+      ])
+      expect(cardAction(merged, { kind: 'send' }).send).toBe(
+        'Handoff h1 (Pick the 002 thumbnail): progress so far.\n- [x] Open both thumbnails\n- [x] Check them at phone size\nDecision: not made yet (Lantern / Server rack / Neither).'
+      )
+    })
+
+    it('AC-8 an unsent untick holds on its revision and drops when Claude rewrites', () => {
+      const claude = rewrite('Lantern | Server rack | Neither')
+      const overlay = handoffOverlay(
+        claude,
+        cardAction(claude, { kind: 'tick', index: 1 }).card,
+        'a2\n1'
+      )
+      expect(withHandoffOverlay(claude, overlay, 'a2\n1').steps[1]?.isDone).toBe(false)
+      expect(withHandoffOverlay(claude, overlay, 'a3\n1').steps[1]?.isDone).toBe(true)
+    })
+
+    it('AC-8 two steps with the same text keep their own ticks', () => {
+      const twice = card('```handoff\ntitle: Twice\nstep: Check\nstep: Check\n```')
+      const overlay = handoffOverlay(
+        twice,
+        cardAction(twice, { kind: 'tick', index: 1 }).card,
+        'a1\n1'
+      )
+      expect(withHandoffOverlay(twice, overlay, 'a1\n1').steps).toEqual([
+        { text: 'Check', isDone: false },
+        { text: 'Check', isDone: true }
+      ])
+    })
+
+    it('AC-8 a pick stays only while it is still an option; no change records nothing', () => {
+      const picked = cardAction(thumbs, { kind: 'pick', option: 'Server rack' }).card
+      const overlay = handoffOverlay(thumbs, picked, 'a1\n3')
+      expect(overlay).toEqual({ revision: 'a1\n3', steps: [], pick: 'Server rack' })
+      expect(withHandoffOverlay(thumbs, overlay, 'a1\n3').pick).toBe('Server rack')
+      expect(withHandoffOverlay(rewrite('Lantern | Neither'), overlay, 'a2\n1').pick).toBeNull()
+      const back = cardAction(cardAction(thumbs, { kind: 'tick', index: 0 }).card, {
+        kind: 'tick',
+        index: 0
+      }).card
+      expect(handoffOverlay(thumbs, back, 'a1\n3')).toBeUndefined()
     })
   })
 

@@ -1,14 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useLatestHandler } from '@/lib/use-latest-handler'
 import {
   cardAction,
   type HandoffCardClick
 } from '../../../../../shared/handoff-cards/handoff-card-model'
 import {
   replayCards,
-  type HandoffReplay,
-  type HandoffReplayMessage
+  type HandoffReplay
 } from '../../../../../shared/handoff-cards/handoff-card-replay'
-import { sameText, type HandoffCard } from '../../../../../shared/handoff-cards/handoff-card-parse'
+import type { HandoffCard } from '../../../../../shared/handoff-cards/handoff-card-parse'
+import {
+  handoffOverlay,
+  withHandoffOverlay
+} from '../../../../../shared/handoff-cards/handoff-card-overlay'
 import type {
   NativeChatMessage,
   NativeChatTextBlock
@@ -20,71 +24,20 @@ import { completeNativeChatStructuredUserAction } from '../composer/submit/nativ
 import type { NativeChatMessageListHandle } from '../messages/actions/use-native-chat-reveal-latest'
 import type { NativeChatFileLinkContext } from '../links/actions/native-chat-file-link-context'
 import { motionSafeScrollBehavior } from '@/hooks/theme/usePrefersReducedMotion'
-import type { HandoffCardsValue } from './handoff-cards-context'
+import type { HandoffCardsValue, HandoffSendHold } from './handoff-cards-context'
+import {
+  changed,
+  personTextCount,
+  reconcilePending,
+  sessionCards,
+  subscribe,
+  type ReplayInput
+} from './handoff-cards-store'
 
-type Overlay = { ticks: Record<string, boolean>; pick?: string | null }
-type Pending = { text: string; baseline: number }
-type SessionCards = {
-  overlays: Map<string, Overlay>
-  pending: Map<string, Pending>
+const revisionOf = (replay: HandoffReplay, cardId: string): string => {
+  const at = replay.interactive.get(cardId)
+  return at ? `${at.messageId}\n${at.startLine}` : ''
 }
-
-// In memory only, per chat: unsent ticks are lost on restart by design; sent state comes from the transcript.
-const sessions = new Map<string, SessionCards>()
-const listeners = new Set<() => void>()
-
-function sessionCards(sessionId: string): SessionCards {
-  let state = sessions.get(sessionId)
-  if (!state) {
-    state = { overlays: new Map(), pending: new Map() }
-    sessions.set(sessionId, state)
-  }
-  return state
-}
-
-// A fresh object per change is what subscribers compare.
-function changed(sessionId: string): void {
-  sessions.set(sessionId, { ...sessionCards(sessionId) })
-  for (const listener of listeners) {
-    listener()
-  }
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-const stepKey = (text: string): string => text.toLowerCase().replace(/\s+/g, ' ').trim()
-
-function overlayFrom(card: HandoffCard): Overlay {
-  return {
-    ticks: Object.fromEntries(card.steps.map((s) => [stepKey(s.text), s.isDone])),
-    pick: card.pick
-  }
-}
-
-/** Unsent clicks on top of the replayed card, kept across Claude's rewrites by step text. */
-function withOverlay(card: HandoffCard, overlay: Overlay | undefined): HandoffCard {
-  if (!overlay) {
-    return card
-  }
-  const pick =
-    overlay.pick !== undefined &&
-    (overlay.pick === null || card.options.some((o) => sameText(o, overlay.pick ?? '')))
-      ? overlay.pick
-      : card.pick
-  return {
-    ...card,
-    pick,
-    steps: card.steps.map((s) => {
-      const tick = overlay.ticks[stepKey(s.text)]
-      return tick === undefined ? s : { ...s, isDone: tick }
-    })
-  }
-}
-
-type ReplayInput = HandoffReplayMessage & { harnessFrom?: string }
 
 const inputs = new WeakMap<NativeChatMessage, ReplayInput>()
 
@@ -123,18 +76,6 @@ function canChangeCards(input: ReplayInput): boolean {
   )
 }
 
-function personTextCount(rows: readonly ReplayInput[], text: string): number {
-  return rows.filter(
-    (row) =>
-      row.role === 'user' &&
-      !row.from &&
-      !row.asker &&
-      !row.command &&
-      row.agentId === undefined &&
-      row.text.trim() === text
-  ).length
-}
-
 function sameRows(a: readonly ReplayInput[], b: readonly ReplayInput[]): boolean {
   return a.length === b.length && a.every((row, index) => row === b[index])
 }
@@ -145,6 +86,7 @@ export function useHandoffCards({
   enabled,
   sessionId,
   messages,
+  queued,
   agent,
   transport,
   isWorking,
@@ -155,6 +97,8 @@ export function useHandoffCards({
   enabled: boolean
   sessionId: string
   messages: readonly NativeChatMessage[]
+  /** The chat's queued messages; a report that leaves them undelivered is no longer pending. */
+  queued: readonly { text: string }[]
   agent: AgentType
   transport: NativeChatStructuredComposerTransport
   isWorking: boolean
@@ -162,111 +106,135 @@ export function useHandoffCards({
   messageListRef: React.RefObject<NativeChatMessageListHandle | null>
   rootRef: React.RefObject<HTMLElement | null>
 }): { value: HandoffCardsValue | null; open: HandoffCard[]; reveal: (cardId: string) => void } {
-  const last = useRef<Replayed | null>(null)
-  const replayed = useMemo((): Replayed | null => {
-    if (!enabled) {
-      return null
-    }
-    const rows = messages.map(replayInput).filter(canChangeCards)
-    const firstSwitch = rows.find((row) => row.harnessFrom !== undefined)
-    const claude = firstSwitch ? firstSwitch.harnessFrom === 'claude' : agent === 'claude'
-    const previous = last.current
-    if (previous && previous.claude === claude && sameRows(previous.rows, rows)) {
-      return previous
-    }
-    const next = { rows, claude, replay: replayCards(rows, { claude }) }
-    last.current = next
-    return next
-  }, [enabled, messages, agent])
+  const rows = useMemo(
+    () => (enabled ? messages.map(replayInput).filter(canChangeCards) : null),
+    [enabled, messages]
+  )
+  const firstSwitch = rows?.find((row) => row.harnessFrom !== undefined)
+  const claude = firstSwitch ? firstSwitch.harnessFrom === 'claude' : agent === 'claude'
+  // Kept across renders so a reply that touches no handoff rows never re-runs the replay.
+  const [kept, setKept] = useState<Replayed | null>(null)
+  let replayed = rows ? kept : null
+  if (rows && (!kept || kept.claude !== claude || !sameRows(kept.rows, rows))) {
+    replayed = { rows, claude, replay: replayCards(rows, { claude }) }
+    setKept(replayed)
+  } else if (!rows && kept) {
+    setKept(null)
+  }
   const cards = useSyncExternalStore(subscribe, () => sessionCards(sessionId))
   const followUp = transport.sendFollowUp
   // An alternate send flips the follow-up setting; a card send flips it only to reach the queue.
   const queueRequest =
     followUp?.action === 'steer' && followUp.offersChoice ? { alternate: true as const } : {}
-  const onlySteers = isWorking && followUp?.action === 'steer' && !followUp.offersChoice
-  const canSend = !onlySteers && !transport.sendOut && !transport.sendBlockedReason
-  const latest = useRef({ replayed, transport, agent, canSend, queueRequest })
-  latest.current = { replayed, transport, agent, canSend, queueRequest }
+  const holdKind =
+    isWorking && followUp?.action === 'steer' && !followUp.offersChoice
+      ? 'working'
+      : transport.sendBlockedReason
+        ? 'blocked'
+        : transport.sendOut
+          ? 'busy'
+          : null
+  const blockedReason = transport.sendBlockedReason ?? ''
+  const hold = useMemo(
+    (): HandoffSendHold | null =>
+      holdKind === 'blocked'
+        ? { kind: 'blocked', reason: blockedReason }
+        : holdKind === null
+          ? null
+          : { kind: holdKind },
+    [holdKind, blockedReason]
+  )
+  const canSend = hold === null
+  const queuedKey = queued.map((message) => message.text.trim()).join('\u0000')
 
   useEffect(() => {
     if (!replayed) {
       return
     }
-    const state = cards
-    let landed = false
-    for (const [cardId, pending] of state.pending) {
-      if (personTextCount(replayed.rows, pending.text) > pending.baseline) {
-        state.pending.delete(cardId)
-        state.overlays.delete(cardId)
-        landed = true
-      }
-    }
-    if (landed) {
-      changed(sessionId)
-    }
-  }, [replayed, sessionId, cards])
-
-  const act = useCallback(
-    (cardId: string, click: HandoffCardClick) => {
-      const {
-        replayed: current,
-        transport: send,
-        agent: sender,
-        canSend: sendable
-      } = latest.current
-      const state = sessionCards(sessionId)
-      const base = current?.replay.cards.find((c) => c.id === cardId)
-      if (!current || !base || base.status === 'done' || state.pending.has(cardId)) {
-        return
-      }
-      const out = cardAction(withOverlay(base, state.overlays.get(cardId)), click)
-      if (out.send !== undefined && !sendable) {
-        return
-      }
-      state.overlays.set(cardId, overlayFrom(out.card))
-      if (out.send === undefined) {
+    const queuedTexts = new Set(queuedKey === '' ? [] : queuedKey.split('\u0000'))
+    const check = (): number | undefined => {
+      const out = reconcilePending(cards, replayed.rows, queuedTexts, Date.now())
+      if (out.changed) {
         changed(sessionId)
-        return
       }
-      const text = out.send
-      state.pending.set(cardId, { text, baseline: personTextCount(current.rows, text) })
+      return out.nextCheck
+    }
+    const next = check()
+    if (next === undefined) {
+      return
+    }
+    const timer = window.setTimeout(check, Math.max(0, next - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [replayed, sessionId, cards, queuedKey])
+
+  const act = useLatestHandler((cardId: string, click: HandoffCardClick) => {
+    const current = replayed
+    const send = transport
+    const sender = agent
+    const sendable = canSend
+    const state = sessionCards(sessionId)
+    const base = current?.replay.cards.find((c) => c.id === cardId)
+    if (!current || !base || base.status === 'done' || state.pending.has(cardId)) {
+      return
+    }
+    const revision = revisionOf(current.replay, cardId)
+    const out = cardAction(withHandoffOverlay(base, state.overlays.get(cardId), revision), click)
+    if (out.send !== undefined && !sendable) {
+      return
+    }
+    const overlay = handoffOverlay(base, out.card, revision)
+    if (overlay) {
+      state.overlays.set(cardId, overlay)
+    } else {
+      state.overlays.delete(cardId)
+    }
+    if (out.send === undefined) {
       changed(sessionId)
-      const fail = (): void => {
-        if (state.pending.get(cardId)?.text === text) {
-          state.pending.delete(cardId)
-          changed(sessionId)
-        }
+      return
+    }
+    const text = out.send
+    state.pending.set(cardId, { text, baseline: personTextCount(current.rows, text) })
+    changed(sessionId)
+    const fail = (): void => {
+      if (state.pending.get(cardId)?.text === text) {
+        state.pending.delete(cardId)
+        changed(sessionId)
       }
-      let admission: ReturnType<NativeChatStructuredComposerTransport['send']>
-      try {
-        admission = send.send(text, [], {
-          ...latest.current.queueRequest,
-          callerKeepsText: true,
-          onSettled: (outcome) => {
-            if (outcome === 'returned' || outcome === 'dropped') {
-              fail()
+    }
+    let admission: ReturnType<NativeChatStructuredComposerTransport['send']>
+    try {
+      admission = send.send(text, [], {
+        ...queueRequest,
+        callerKeepsText: true,
+        onSettled: (outcome) => {
+          if (outcome === 'returned' || outcome === 'dropped') {
+            fail()
+          } else if (outcome === 'unconfirmed') {
+            const entry = state.pending.get(cardId)
+            if (entry?.text === text) {
+              entry.unconfirmed = true
+              changed(sessionId)
             }
           }
-        })
-      } catch {
-        fail()
-        return
-      }
-      if (admission === false) {
-        fail()
-        return
-      }
-      if (typeof admission === 'object') {
-        void admission.then((ok) => (ok ? undefined : fail()), fail)
-      }
-      completeNativeChatStructuredUserAction(
-        sender,
-        send,
-        admission === true ? send.onSubmitted : undefined
-      )
-    },
-    [sessionId]
-  )
+        }
+      })
+    } catch {
+      fail()
+      return
+    }
+    if (admission === false) {
+      fail()
+      return
+    }
+    if (typeof admission === 'object') {
+      void admission.then((ok) => (ok ? undefined : fail()), fail)
+    }
+    completeNativeChatStructuredUserAction(
+      sender,
+      send,
+      admission === true ? send.onSubmitted : undefined
+    )
+  })
 
   const replay = replayed?.replay
   const value = useMemo((): HandoffCardsValue | null => {
@@ -278,43 +246,42 @@ export function useHandoffCards({
       replay,
       cardFor: (cardId) => {
         const card = replay.cards.find((c) => c.id === cardId)
-        return card && withOverlay(card, state.overlays.get(cardId))
+        return (
+          card && withHandoffOverlay(card, state.overlays.get(cardId), revisionOf(replay, cardId))
+        )
       },
       pending: (cardId) => state.pending.has(cardId),
       act,
-      canSend,
+      hold,
       fileLinkContext
     }
-  }, [replay, cards, act, canSend, fileLinkContext])
+  }, [replay, cards, act, hold, fileLinkContext])
 
   const open = useMemo(() => replay?.cards.filter((c) => c.status === 'open') ?? [], [replay])
 
-  const reveal = useCallback(
-    (cardId: string) => {
-      const at = latest.current.replayed?.replay.interactive.get(cardId)
-      if (!at) {
-        return
+  const reveal = useLatestHandler((cardId: string) => {
+    const at = replayed?.replay.interactive.get(cardId)
+    if (!at) {
+      return
+    }
+    const scrollToCard = (): boolean => {
+      const card = rootRef.current?.querySelector<HTMLElement>(
+        `[data-handoff-card="${CSS.escape(cardId)}"]`
+      )
+      if (!card) {
+        return false
       }
-      const scrollToCard = (): boolean => {
-        const card = rootRef.current?.querySelector<HTMLElement>(
-          `[data-handoff-card="${CSS.escape(cardId)}"]`
-        )
-        if (!card) {
-          return false
-        }
-        card.scrollIntoView({ block: 'nearest', behavior: motionSafeScrollBehavior() })
-        card.focus({ preventScroll: true })
-        return true
-      }
-      if (scrollToCard()) {
-        return
-      }
-      // A windowed transcript draws the row first; its card may not render, so the row is the fallback.
-      messageListRef.current?.revealFindRow(at.messageId)
-      requestAnimationFrame(() => requestAnimationFrame(() => void scrollToCard()))
-    },
-    [messageListRef, rootRef]
-  )
+      card.scrollIntoView({ block: 'nearest', behavior: motionSafeScrollBehavior() })
+      card.focus({ preventScroll: true })
+      return true
+    }
+    if (scrollToCard()) {
+      return
+    }
+    // A windowed transcript draws the row first; its card may not render, so the row is the fallback.
+    messageListRef.current?.revealFindRow(at.messageId)
+    requestAnimationFrame(() => requestAnimationFrame(() => void scrollToCard()))
+  })
 
   return { value, open, reveal }
 }

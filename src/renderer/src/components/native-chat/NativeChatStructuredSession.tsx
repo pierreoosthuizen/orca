@@ -193,6 +193,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     enabled: handoffCardsOn,
     sessionId: props.sessionId,
     messages: session.messages,
+    queued: submits.queuedMessages.cards,
     agent: activeAgent,
     transport,
     isWorking: controller.isWorking,

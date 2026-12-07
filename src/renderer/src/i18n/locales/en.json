@@ -24431,7 +24431,9 @@
         "bandShow": "Show",
         "settingTitle": "Handoff cards in chat",
         "settingCopy": "Shows the handoff blocks Claude writes as cards you can tick, decide on and send back, with a band above the message box while any card is open. Needs the handoffs plugin. Claude chats only.",
-        "settingSearchHandoff": "handoff"
+        "settingSearchHandoff": "handoff",
+        "holdWorking": "Sends are paused while Claude works",
+        "holdBusy": "Waiting for the last message to send"
       }
     },
     "tab": {

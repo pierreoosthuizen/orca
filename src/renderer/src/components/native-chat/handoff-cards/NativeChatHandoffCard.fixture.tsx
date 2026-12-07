@@ -8,7 +8,11 @@ import {
 } from '../../../../../shared/handoff-cards/handoff-card-parse'
 import { replayCards } from '../../../../../shared/handoff-cards/handoff-card-replay'
 import { NativeChatMarkdown } from '../markdown/NativeChatMarkdown'
-import { HandoffCardsContext, type HandoffCardsValue } from './handoff-cards-context'
+import {
+  HandoffCardsContext,
+  type HandoffCardsValue,
+  type HandoffSendHold
+} from './handoff-cards-context'
 import { NativeChatHandoffCodeBlock } from './NativeChatHandoffCodeBlock'
 import {
   NativeChatHandoffCard,
@@ -37,7 +41,7 @@ function Canvas({ children }: { children: React.ReactNode }): React.JSX.Element 
 function Card(props: {
   card: HandoffCard
   pending?: boolean
-  canSend?: boolean
+  hold?: HandoffSendHold | null
 }): React.JSX.Element {
   return (
     <Canvas>
@@ -65,6 +69,26 @@ const FULL = [
 ].join('\n')
 
 export const open = defineFixture({ width: 560, render: () => <Card card={cardOf(FULL)} /> })
+
+export const picked = defineFixture({
+  width: 560,
+  render: () => <Card card={{ ...cardOf(FULL), pick: 'Server rack' }} />
+})
+
+export const held = defineFixture({
+  width: 560,
+  render: () => <Card card={{ ...cardOf(FULL), pick: 'Lantern' }} hold={{ kind: 'working' }} />
+})
+
+export const choiceHeld = defineFixture({
+  width: 560,
+  render: () => (
+    <Card
+      card={cardOf('id: db\ntitle: Pick a database\nneed: Choose one.\ndecide: Postgres | SQLite')}
+      hold={{ kind: 'working' }}
+    />
+  )
+})
 
 export const choiceOnly = defineFixture({
   width: 560,
@@ -192,7 +216,7 @@ function InTranscript(): React.JSX.Element {
     cardFor: (id) => replay.cards.find((c) => c.id === id),
     pending: () => false,
     act: noop,
-    canSend: true,
+    hold: null,
     fileLinkContext: null
   }
   return (

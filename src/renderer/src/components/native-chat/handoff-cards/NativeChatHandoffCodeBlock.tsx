@@ -8,6 +8,8 @@ import { getLocalPathOpenOwnerForRoute } from '@/lib/files/os-open/local-path-op
 import { revealInFileManager } from '@/lib/files/os-open/reveal-in-file-manager'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { useAppStore } from '@/store'
+import { statUserOpenedPath } from '@/lib/files/access/user-opened-local-path'
+import { getTerminalFileContext } from '@/components/terminal-pane/host-files/terminal-file-path-mapping'
 import {
   useNativeChatFileLinkExists,
   useNativeChatFileLinkWindowsHost
@@ -79,7 +81,7 @@ function InteractiveCard({
     <NativeChatHandoffCard
       card={card}
       pending={cards.pending(card.id)}
-      canSend={cards.canSend}
+      hold={cards.hold}
       windowsHost={windowsHost}
       onAct={(click) => cards.act(card.id, click)}
       reviewTarget={reviewTarget}
@@ -112,26 +114,41 @@ function useHandoffReviewTargets(
       return null
     }
     const href = createNativeChatFileHref(pathText, 'literal')
-    const action = handoffReviewAction(pathText)
-    if (action !== 'show') {
-      return {
-        action,
-        run: () =>
-          opener.open(href, {
-            destination: action === 'text' ? 'editor' : opener.destinationFor(href)
-          })
-      }
-    }
     const absolutePath = opener.resolvePath(href)
+    // Classified as resolved, as the mod does, so a bare `.gitignore` reads as a dotfile.
+    const action = handoffReviewAction(absolutePath ?? pathText)
     const connectionId = getConnectionIdFromState(useAppStore.getState(), context.worktreeId)
     // The file manager only shows this computer's files.
-    if (!absolutePath || context.runtimeEnvironmentId || connectionId) {
-      return null
+    const local = !context.runtimeEnvironmentId && !connectionId
+    const show = (folder: string): void =>
+      local
+        ? void revealInFileManager(folder, getLocalPathOpenOwnerForRoute({}))
+        : useAppStore.getState().revealInExplorer(context.worktreeId, folder)
+    if (action === 'show') {
+      return absolutePath && local ? { action, run: () => show(absolutePath) } : null
     }
-    return {
-      action,
-      run: () => void revealInFileManager(absolutePath, getLocalPathOpenOwnerForRoute({}))
+    const open = async (): Promise<void> => {
+      const fileContext = getTerminalFileContext(
+        context.worktreeId,
+        context.worktreePath,
+        context.runtimeEnvironmentId
+      )
+      if (absolutePath && fileContext.sourceHostResolved) {
+        try {
+          // AC-11: a folder is shown, never handed to the OS to open.
+          if ((await statUserOpenedPath(fileContext, absolutePath)).isDirectory) {
+            show(absolutePath)
+            return
+          }
+        } catch {
+          // The opener reports a missing or unreachable path itself.
+        }
+      }
+      opener.open(href, {
+        destination: action === 'text' ? 'editor' : opener.destinationFor(href)
+      })
     }
+    return { action, run: () => void open() }
   }
 }
 

@@ -18,6 +18,7 @@ import {
   NativeChatCardStatus
 } from '../NativeChatCardFrame'
 import { NativeChatCopyButton } from '../messages/actions/NativeChatCopyButton'
+import type { HandoffSendHold } from './handoff-cards-context'
 
 /** What a Review row's button does; null when the path was not found or cannot be acted on here. */
 export type HandoffReviewTarget = { action: 'open' | 'text' | 'show'; run: () => void }
@@ -26,7 +27,8 @@ export type NativeChatHandoffCardProps = {
   card: HandoffCard
   /** A report is out: every control waits until it shows in the transcript. */
   pending?: boolean
-  canSend?: boolean
+  /** Why sends are held; null or absent when the card can send. */
+  hold?: HandoffSendHold | null
   windowsHost?: boolean
   onAct: (click: HandoffCardClick) => void
   reviewTarget: (path: string) => HandoffReviewTarget | null
@@ -60,7 +62,7 @@ const baseName = (path: string): string => path.split(/[\\/]/).findLast(Boolean)
 export function NativeChatHandoffCard({
   card,
   pending = false,
-  canSend = true,
+  hold = null,
   windowsHost = false,
   onAct,
   reviewTarget,
@@ -72,6 +74,15 @@ export function NativeChatHandoffCard({
   const locked = pending || done
   const choiceOnly = card.options.length > 0 && card.steps.length === 0
   const ticked = card.steps.filter((s) => s.isDone).length
+  const canSend = hold === null
+  const holdText =
+    hold === null
+      ? undefined
+      : hold.kind === 'blocked'
+        ? hold.reason
+        : hold.kind === 'working'
+          ? t('components.native-chat.handoff.holdWorking', 'Sends are paused while Claude works')
+          : t('components.native-chat.handoff.holdBusy', 'Waiting for the last message to send')
   const status = pending ? (
     <NativeChatCardStatus tone="muted">
       {t('components.native-chat.handoff.sending', 'Sending')}
@@ -88,25 +99,32 @@ export function NativeChatHandoffCard({
       size="icon-xs"
       disabled={!canSend}
       aria-label={t('components.native-chat.handoff.closeCard', 'Close card')}
-      title={t('components.native-chat.handoff.closeCard', 'Close card')}
+      title={holdText ?? t('components.native-chat.handoff.closeCard', 'Close card')}
       onClick={() => onAct({ kind: 'close' })}
     >
       <X />
     </Button>
   )
+  const hint =
+    holdText && !locked ? (
+      <span className="min-w-0 flex-1 text-xs text-muted-foreground">{holdText}</span>
+    ) : undefined
   const footer =
-    !done && sendable(card) ? (
-      <NativeChatCardActions>
-        <Button
-          type="button"
-          size="sm"
-          disabled={locked || !canSend}
-          onClick={() => onAct({ kind: 'send' })}
-        >
-          {isFinished(card)
-            ? t('components.native-chat.handoff.sendAndClose', 'Send and close')
-            : t('components.native-chat.handoff.send', 'Send')}
-        </Button>
+    !done && (sendable(card) || hint) ? (
+      <NativeChatCardActions start={hint}>
+        {sendable(card) ? (
+          <Button
+            type="button"
+            size="sm"
+            disabled={locked || !canSend}
+            title={holdText}
+            onClick={() => onAct({ kind: 'send' })}
+          >
+            {isFinished(card)
+              ? t('components.native-chat.handoff.sendAndClose', 'Send and close')
+              : t('components.native-chat.handoff.send', 'Send')}
+          </Button>
+        ) : null}
       </NativeChatCardActions>
     ) : undefined
 
@@ -186,7 +204,7 @@ export function NativeChatHandoffCard({
             <SectionLabel>{t('components.native-chat.handoff.decide', 'Decide')}</SectionLabel>
             <ToggleGroup
               type="single"
-              variant="outline"
+              variant="chip-filter"
               size="sm"
               spacing={2}
               value={card.pick ?? ''}
@@ -201,6 +219,7 @@ export function NativeChatHandoffCard({
                 <ToggleGroupItem
                   key={option}
                   value={option}
+                  title={choiceOnly ? holdText : undefined}
                   className="h-auto min-h-8 max-w-full whitespace-normal"
                 >
                   {option}
