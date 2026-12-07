@@ -120,6 +120,15 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
       if (!this.isActiveUpdateCheckAttempt(attemptId)) {
         return undefined
       }
+      if (
+        this.isTeamUpdatesDisabled() ||
+        (!this.areBackgroundUpdateChecksEnabled() && !this.backgroundCheckPromotedToUserInitiated)
+      ) {
+        this.cancelInFlightBackgroundUpdateCheck({
+          includeUserInitiated: this.isTeamUpdatesDisabled()
+        })
+        return undefined
+      }
       this.markUpdateCheckLaunched(attemptId)
       return autoUpdater.checkForUpdates()
     }
