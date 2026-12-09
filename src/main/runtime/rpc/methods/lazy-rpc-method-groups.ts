@@ -60,6 +60,11 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () => (await import('./host-management/agent-cli-update')).AGENT_CLI_UPDATE_METHODS,
     { streamingNames: ['agentCliUpdate.subscribe'] }
   ),
+  group(
+    ['peerInbox.'],
+    async () => (await import('./host-management/peer-inbox')).PEER_INBOX_METHODS,
+    { streamingNames: ['peerInbox.subscribe'] }
+  ),
   group(['pairing.'], async () => (await import('./pairing/pairing')).PAIRING_METHODS, {
     exactNames: ['host.peerDesktops', 'host.declareClient', 'host.declareAccount']
   }),
