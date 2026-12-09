@@ -1118,6 +1118,7 @@
     "pairing.getDirectEndpoints",
     "pairing.listDevices",
     "pairing.revokeDevice",
+    "peerInbox.subscribe",
     "plugins.catalogAdd",
     "plugins.catalogList",
     "plugins.catalogRemove",

@@ -21942,6 +21942,11 @@
         "statusErrorTitle": "Unable to verify organization access",
         "statusErrorDescription": "Orca could not check your organization sign-in status. Try again to continue.",
         "retryStatusCheck": "Retry"
+      },
+      "peerInbox": {
+        "InboxHolderMark": {
+          "holdsInbox": "Holds the {{value0}} inbox"
+        }
       }
     },
     "i18n": {

@@ -33,6 +33,7 @@ import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-a
 
 import { useNativeChatNamingFailure } from '../session-actions/use-native-chat-naming-failure'
 import { ForkMarkedName } from '../../native-chat/fork/ForkMarkedName'
+import { SortableTabInboxHolderMark } from './SortableTabInboxHolderMark'
 
 import {
   LazyNativeChatNamingErrorBlock,
@@ -299,6 +300,7 @@ export default function SortableTab({
           <Minimize2 className="w-3 h-3" />
         </button>
       )}
+      {!isEditing && nativeChat && <SortableTabInboxHolderMark sessionId={nativeChat.sessionId} />}
       {!isEditing && canClose && (
         <SortableTabCloseButton
           tabTitle={fork?.markedTitle ?? tabTitle}
