@@ -50,3 +50,37 @@ export const percentOnly = defineFixture({
     frame.querySelector<HTMLButtonElement>('button[data-native-chat-context-usage]')?.click()
   }
 })
+
+function barUsage(percentage: number, windowTokens: number | null = 400_000) {
+  return summarizeContextUsage({
+    usedTokens: windowTokens === null ? null : Math.round((windowTokens * percentage) / 100),
+    windowTokens,
+    percentage,
+    estimated: false,
+    categories: []
+  })
+}
+
+export const barLevels = defineFixture({
+  width: 420,
+  render: () => (
+    <div className="flex flex-col gap-3 bg-background p-4">
+      {[25, 65, 95].map((percentage) => (
+        <NativeChatContextUsageRing key={percentage} usage={barUsage(percentage)} variant="bar" />
+      ))}
+      <NativeChatContextUsageRing usage={barUsage(37, null)} variant="bar" />
+    </div>
+  )
+})
+
+export const barCard = defineFixture({
+  width: 420,
+  render: () => (
+    <div className="flex h-96 items-end bg-background p-4">
+      <NativeChatContextUsageRing usage={usage} variant="bar" />
+    </div>
+  ),
+  interact: (frame) => {
+    frame.querySelector<HTMLButtonElement>('button[data-native-chat-context-usage]')?.click()
+  }
+})

@@ -9,6 +9,7 @@ import {
   keyContextUsageRows,
   type NativeChatContextUsageSummary
 } from '../../../../../shared/native-chat/native-chat-context-usage-summary'
+import { NativeChatContextUsageBarTrack } from './NativeChatContextUsageBar'
 
 const RING_SIZE = 16
 const RING_STROKE = 2
@@ -94,10 +95,14 @@ function ContextUsageRowList({
 
 /** Composer ring for context-window usage; hover, click, tap, or Enter shows the provider's breakdown. */
 export function NativeChatContextUsageRing({
-  usage
+  usage,
+  variant = 'ring'
 }: {
   usage: NativeChatContextUsageSummary
+  /** A full-width bar opens on click or Enter only, so crossing it doesn't flash the card. */
+  variant?: 'ring' | 'bar'
 }): React.JSX.Element {
+  const bar = variant === 'bar'
   const t = useTranslate()
   const { filled, critical, tokens } = contextUsageRingReadout(usage)
   const percent = String(usage.percentage)
@@ -116,10 +121,10 @@ export function NativeChatContextUsageRing({
   const deferred = rows.filter(({ row }) => row.deferred)
   return (
     <div
-      className="flex"
+      className={cn('flex', bar && 'w-full')}
       // Only mouse hover drives delays; touch leaves before click, and portal entry must cancel pending close.
       onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse') {
+        if (event.pointerType === 'mouse' && !bar) {
           setOpenAfterHover(true)
         }
       }}
@@ -139,8 +144,10 @@ export function NativeChatContextUsageRing({
             data-native-chat-context-usage={usage.percentage}
             data-native-chat-context-usage-estimated={usage.estimated ? 'true' : undefined}
             className={cn(
-              'flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
-              critical && 'text-destructive'
+              bar
+                ? 'flex h-5 w-full items-center gap-2 rounded-md px-2 outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11'
+                : 'flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
+              critical && !bar && 'text-destructive'
             )}
             // A read-only readout: clicking it must not pull focus out of the composer.
             onMouseDown={(event) => event.preventDefault()}
@@ -150,34 +157,43 @@ export function NativeChatContextUsageRing({
               setOpen(true)
             }}
           >
-            <svg
-              width={RING_SIZE}
-              height={RING_SIZE}
-              viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-              aria-hidden="true"
-              className="-rotate-90"
-            >
-              <circle
-                cx={RING_SIZE / 2}
-                cy={RING_SIZE / 2}
-                r={RING_RADIUS}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={RING_STROKE}
-                className="opacity-25"
+            {bar ? (
+              <NativeChatContextUsageBarTrack
+                filled={filled}
+                percentage={usage.percentage}
+                tokens={tokens}
+                estimated={usage.estimated}
               />
-              <circle
-                cx={RING_SIZE / 2}
-                cy={RING_SIZE / 2}
-                r={RING_RADIUS}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={RING_STROKE}
-                strokeLinecap="round"
-                strokeDasharray={RING_CIRCUMFERENCE}
-                strokeDashoffset={RING_CIRCUMFERENCE * (1 - filled / 100)}
-              />
-            </svg>
+            ) : (
+              <svg
+                width={RING_SIZE}
+                height={RING_SIZE}
+                viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+                aria-hidden="true"
+                className="-rotate-90"
+              >
+                <circle
+                  cx={RING_SIZE / 2}
+                  cy={RING_SIZE / 2}
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={RING_STROKE}
+                  className="opacity-25"
+                />
+                <circle
+                  cx={RING_SIZE / 2}
+                  cy={RING_SIZE / 2}
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={RING_STROKE}
+                  strokeLinecap="round"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={RING_CIRCUMFERENCE * (1 - filled / 100)}
+                />
+              </svg>
+            )}
           </button>
         </PopoverTrigger>
         <PopoverContent

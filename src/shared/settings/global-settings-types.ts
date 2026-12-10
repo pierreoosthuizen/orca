@@ -43,13 +43,13 @@ import type {
   TaskViewPresetId
 } from '../ui-chrome/ui-chrome-types'
 import type { WorktreeVisibilityDefaults } from '../repository/repo-types'
-import type { PromptCacheTimerSettings } from './prompt-cache-timer-settings'
+import type { ForkSettings } from './fork-settings'
 
 /** MiniMax account region used to select the quota endpoint. */
 export type MiniMaxEndpoint = 'overseas' | 'cn'
 
 export type GlobalSettings = GlobalSettingsBase &
-  PromptCacheTimerSettings & {
+  ForkSettings & {
     workspaceDir: string
     /** Host-owned defaults used when a repository has no explicit visibility override. */
     worktreeVisibilityDefaults?: WorktreeVisibilityDefaults

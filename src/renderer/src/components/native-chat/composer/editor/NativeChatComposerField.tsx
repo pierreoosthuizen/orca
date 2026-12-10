@@ -6,6 +6,8 @@ import { flushSync } from 'react-dom'
 import { cn } from '@/lib/class-names'
 import { NativeChatComposerMenus } from '../pickers/NativeChatComposerMenus'
 import { NativeChatComposerActions } from '../controls/NativeChatComposerActions'
+import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
+import { useAppStore } from '@/store'
 import { NativeChatComposerNotices } from '../controls/NativeChatComposerNotices'
 import { NativeChatReplyStrip } from '../reply/NativeChatReplyStrip'
 import { NativeChatImageAttachmentPreview } from '../../attachments/chips/NativeChatImageAttachmentPreview'
@@ -218,6 +220,10 @@ export function NativeChatComposerField({
   const focusComposer = useCallback(() => textareaRef.current?.focus(), [textareaRef])
   // A launch prompt sits in a popover, so it takes the app's surface instead of the chat's.
   const launch = launchPrompt !== undefined
+  const contextBar =
+    useAppStore((s) => s.settings?.nativeChatContextIndicator ?? 'ring') === 'bar' &&
+    !launch &&
+    !editSession
   // A queued-message edit sits inside its queue row, so it skips the dock's strip, gutter and column.
   const docked = !launch && !editSession
   const card = useRef<HTMLDivElement>(null)
@@ -405,7 +411,7 @@ export function NativeChatComposerField({
                 onStop={onStop ? stop : undefined}
                 sessionOptionsSurface={sessionOptionsSurface}
                 sessionOptionsSnapshot={sessionOptionsSnapshot}
-                contextUsage={contextUsage}
+                contextUsage={contextBar ? null : contextUsage}
                 sessionOptionsPickerRequest={sessionOptionsPickerRequest}
                 harnessSwitch={harnessSwitch}
                 focusComposer={focusComposer}
@@ -414,6 +420,9 @@ export function NativeChatComposerField({
                 {...(agent ? { agent } : {})}
               />
             </div>
+            {contextBar && contextUsage ? (
+              <NativeChatContextUsageRing usage={contextUsage} variant="bar" />
+            ) : null}
           </div>
           {workspaceFooter}
         </div>
