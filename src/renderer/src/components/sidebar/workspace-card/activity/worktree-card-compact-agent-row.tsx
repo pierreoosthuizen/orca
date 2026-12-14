@@ -22,19 +22,15 @@ import { ForkMarkedName } from '@/components/native-chat/fork/ForkMarkedName'
 import { forkMarkedNameText } from '@/components/native-chat/fork/fork-marked-name-text'
 import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
 import CacheTimer, { usePromptCacheCountdownForPane } from './CacheTimer'
+import { useCompactCacheAge } from './worktree-card-compact-cache-age'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
-import {
-  promptCacheAgeDisplay,
-  type PromptCacheAgeTone
-} from '../../../../../../shared/time-format/prompt-cache-age'
-import { useAppStore } from '@/store/index'
-import { useShallow } from 'zustand/react/shallow'
 import { translate } from '@/i18n/i18n'
 import { compactAgentStatusLine } from '../../../../../../shared/agent-status/presentation/agent-compact-status'
 import { getCompactAgentLineOrder } from './worktree-card-compact-agent-line-order'
 import type { ProgramStatusPresentation } from '../../../../../../shared/program-status/presentation'
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
+import { useAgentRowMenuTrigger } from '../../workspace-actions/context-menu/agent-row-menu-target'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -103,13 +99,6 @@ function getCompactAgentTime(
 ): string | null {
   const at = getCompactAgentTimestamp(agent)
   return at === null ? null : formatUiShortTimeAgo(at, intlLocale, now)
-}
-
-const CACHE_AGE_TONE_CLASS: Record<PromptCacheAgeTone, string> = {
-  fresh: 'text-status-success',
-  warm: 'text-status-warning-text',
-  cold: 'text-destructive',
-  expired: 'text-destructive'
 }
 
 type CompactAgentRowProps = {
@@ -192,80 +181,29 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const model = agent.entry.model?.trim() ?? ''
   const shortTime = getCompactAgentTime(agent, now, intlLocale)
   const cacheTimer = usePromptCacheCountdownForPane(agent.paneKey, cacheTimerActive)
-  const [cacheTimerEnabled, cacheTtlMs, cacheDisplay] = useAppStore(
-    useShallow((s) => [
-      s.settings?.promptCacheTimerEnabled ?? false,
-      s.settings?.promptCacheTtlMs ?? 0,
-      s.settings?.promptCacheTimerDisplay ?? 'chip'
-    ])
+  const { coloured, timestampText, toneClass, cacheTooltip } = useCompactCacheAge(
+    agent,
+    now,
+    shortTime,
+    t
   )
-  const cacheDirection = cacheTimerEnabled && cacheDisplay !== 'chip' ? cacheDisplay : null
-  const coloured = cacheDirection !== null
-  // Why: only a finished Claude main turn has a meaningful cache clock; other states fall back to stale history.
-  const cacheDoneAt =
-    cacheDirection &&
-    cacheTtlMs > 0 &&
-    agent.rowSource !== 'subagent' &&
-    agent.agentType === 'claude' &&
-    agent.state === 'done'
-      ? lastEnteredDoneAt(agent)
-      : null
-  const cacheAge =
-    cacheDirection && cacheDoneAt !== null
-      ? promptCacheAgeDisplay({
-          anchorAt: cacheDoneAt,
-          now,
-          ttlMs: cacheTtlMs,
-          direction: cacheDirection
-        })
-      : null
 
   const handleActivate = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation()
+    (e?: React.MouseEvent) => {
+      e?.stopPropagation()
       // Child agents activate their spawning parent pane because they have no pane of their own.
       onActivate(agent.tab.id, agent.activationPaneKey ?? agent.paneKey)
       void viewClaudeAgentFromRow(agent)
     },
     [agent, onActivate]
   )
+  const menuTrigger = useAgentRowMenuTrigger(agent, handleActivate, sendTargetStatus)
   const sendTargetRow = useAgentSendTargetRow(agent.paneKey, sendTargetStatus, onSendTargetClick)
-  const cacheExpired = cacheAge?.tone === 'expired'
-  const cacheRemainingMin = cacheAge
-    ? cacheDirection === 'age-down'
-      ? cacheAge.minutes
-      : Math.round(cacheTtlMs / 60_000) - cacheAge.minutes
-    : 0
-  const cacheLabel = !cacheAge
-    ? null
-    : cacheExpired
-      ? t(
-          'auto.components.sidebar.workspace.card.activity.worktree.card.compact.agent.row.525ad2ec19',
-          'Expired'
-        )
-      : cacheDirection === 'age-down'
-        ? `${cacheAge.minutes}m`
-        : shortTime
-  const cacheTooltip = !cacheAge
-    ? undefined
-    : cacheExpired
-      ? t(
-          'auto.components.sidebar.CacheTimer.expiredTooltip',
-          'The next message will re-send the full context as uncached tokens'
-        )
-      : t('auto.components.sidebar.CacheTimer.expiresIn', 'Prompt cache expires in {{time}}', {
-          time: `${cacheRemainingMin}m`
-        })
-  const timestampText = cacheLabel ?? shortTime
   const timestamp = timestampText ? (
     <span
       className={cn(
         'min-w-6 shrink-0 text-right text-3xs tabular-nums',
-        cacheAge
-          ? CACHE_AGE_TONE_CLASS[cacheAge.tone]
-          : highlighted
-            ? 'text-foreground/80'
-            : 'text-muted-foreground/85'
+        toneClass ?? (highlighted ? 'text-foreground/80' : 'text-muted-foreground/85')
       )}
       title={cacheTooltip}
     >
@@ -412,6 +350,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       onPointerDown={(e) => e.stopPropagation()}
       onDragStart={(e) => e.stopPropagation()}
       data-workspace-agent-row=""
+      {...menuTrigger}
       data-focused-agent-pane={highlighted ? 'true' : undefined}
       data-current={view?.current ? 'true' : undefined}
       aria-current={view?.current ? 'true' : undefined}

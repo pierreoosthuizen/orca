@@ -51,6 +51,7 @@ export function NativeChatStructuredTranscript({
   | 'deliveryNotices'
   | 'turnBot'
   | 'botHome'
+  | 'transport'
 >): React.JSX.Element {
   return (
     <HandoffCardsContext value={handoff}>
@@ -86,7 +87,12 @@ export function NativeChatStructuredTranscript({
                   structuredAttachments
                   runtimeContext={transcript.runtimeContext}
                   deliveryNotices={transcript.deliveryNotices}
-                  {...{ turnBot: transcript.turnBot, botHome: transcript.botHome, timedRows }}
+                  {...{
+                    turnBot: transcript.turnBot,
+                    botHome: transcript.botHome,
+                    timedRows,
+                    transport: transcript.transport
+                  }}
                   workerChip={<NativeChatWorkerChipSlot />}
                 />
               )}
