@@ -114,10 +114,12 @@ export async function dispatchWorktreeCreationInOwnerWindow(args: {
   const hasExplicitTerminalWork = Boolean(
     startupOpt || result.setup || request.issueCommand || defaultTabs
   )
-  if (!(
-    (structuredLaunch && agent !== null) ||
-    (!structuredLaunch && (agent !== null || hasExplicitTerminalWork))
-  )) {
+  if (
+    !(
+      (structuredLaunch && agent !== null) ||
+      (!structuredLaunch && (agent !== null || hasExplicitTerminalWork))
+    )
+  ) {
     return
   }
 

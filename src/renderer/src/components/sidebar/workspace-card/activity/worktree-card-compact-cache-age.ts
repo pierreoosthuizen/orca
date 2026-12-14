@@ -1,6 +1,6 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { GlobalSettings } from '../../../../../../shared/types'
-import type { DashboardAgentRowData } from '@/components/dashboard/dashboard-types'
+import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+import type { DashboardAgentRow as DashboardAgentRowData } from '@/components/dashboard/rows/dashboard-agent-row'
 import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
 import {
   promptCacheAgeDisplay,
