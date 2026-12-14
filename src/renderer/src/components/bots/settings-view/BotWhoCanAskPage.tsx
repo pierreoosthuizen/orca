@@ -1,4 +1,4 @@
-// Who can ask the bot, every connector at once: each Slack workspace, Linear workspace, Discord server and GitHub org's own whole list.
+// Who can ask the bot, every connector at once: each Linear workspace, Discord server and GitHub org's own whole list.
 import type { Bot, BotDiscordServer, BotLinear } from '../../../../../shared/bot-types'
 import type { ConnectorGitHubInstallation } from '../../../../../shared/connector-bot-github-contract'
 import { BotNoConnectors } from '../../settings/bots/BotConnectorsSection'
@@ -9,9 +9,8 @@ import { BotWhoCanAskList, type BotWhoCanAskService } from '../BotWhoCanAskList'
 import { useDiscordCard } from '../discord/BotDiscordCard'
 import { useGitHubCard } from '../github/BotGitHubCard'
 import { useLinearCard } from '../linear/BotLinearCard'
-import { useSlackWhoCanAsk } from '../slack/use-slack-who-can-ask'
 
-type PeopleEntry = Extract<BotConnectorEntry, { kind: 'slack' | 'linear' | 'discord' | 'github' }>
+type PeopleEntry = Extract<BotConnectorEntry, { kind: 'linear' | 'discord' | 'github' }>
 
 function ConnectorPeople({
   bot,
@@ -34,16 +33,6 @@ function ConnectorPeople({
       </div>
     </section>
   )
-}
-
-function SlackPeople({
-  bot,
-  entry
-}: {
-  bot: Bot
-  entry: PeopleEntry & { kind: 'slack' }
-}): React.JSX.Element {
-  return <ConnectorPeople bot={bot} entry={entry} people={useSlackWhoCanAsk(bot, entry.teamId)} />
 }
 
 function LinearPeople({
@@ -81,10 +70,7 @@ function GitHubPeople({
 export function BotWhoCanAskPage({ bot }: { bot: Bot }): React.JSX.Element {
   const entries = useBotConnectorEntries(bot).filter(
     (entry): entry is PeopleEntry =>
-      entry.kind === 'slack' ||
-      entry.kind === 'linear' ||
-      entry.kind === 'discord' ||
-      entry.kind === 'github'
+      entry.kind === 'linear' || entry.kind === 'discord' || entry.kind === 'github'
   )
   if (entries.length === 0) {
     return <BotNoConnectors bot={bot} />
@@ -93,8 +79,6 @@ export function BotWhoCanAskPage({ bot }: { bot: Bot }): React.JSX.Element {
     <>
       {entries.map((entry) => {
         switch (entry.kind) {
-          case 'slack':
-            return <SlackPeople key={entry.key} bot={bot} entry={entry} />
           case 'linear':
             return <LinearPeople key={entry.key} bot={bot} entry={entry} linear={entry.linear} />
           case 'discord':

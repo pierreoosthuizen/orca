@@ -15,7 +15,6 @@ import {
 import { botErrorMessage } from './bot-presentation'
 import { handOffConnectorSetup } from './connector-setup-handoff'
 import { useOwnedDiscordSetup } from './discord/DiscordSetupMount'
-import { useOwnedSlackSetup } from './slack/slack-setup-request'
 import type { Bot } from '../../../../shared/bot-types'
 import { googleBotConnectState } from '../../../../shared/google/google-bot-connect-state'
 
@@ -42,7 +41,6 @@ export function useConnectorSetup(bot: Bot): {
   dialogs: React.JSX.Element
 } {
   const [setupOpen, setSetupOpen] = useState<BotConnectorId | 'google-accounts' | null>(null)
-  const openSlackSetup = useOwnedSlackSetup(bot)
   const openDiscordSetup = useOwnedDiscordSetup(bot)
   const start = (connector: BotConnectorId, options: { workspace?: string } = {}): void => {
     if (handOffConnectorSetup(bot, connector)) {
@@ -86,10 +84,6 @@ export function useConnectorSetup(bot: Bot): {
     // Its own always-mounted dialog: minimized to the pill, it outlives this bot's page.
     if (connector === 'github') {
       openGitHubInstall(bot)
-      return
-    }
-    if (connector === 'slack') {
-      openSlackSetup()
       return
     }
     if (connector === 'discord') {

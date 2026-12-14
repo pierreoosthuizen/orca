@@ -6,10 +6,9 @@ import type { ConnectorConnectSource } from '../../../../shared/connectors/conne
 import { botDiscordErrorMessage } from './discord/bot-discord-copy'
 import { botGitHubErrorMessage } from './github/bot-github-copy'
 import { botLinearErrorMessage } from './linear/bot-linear-copy'
-import { botSlackErrorMessage } from './slack/bot-slack-copy'
 
 /** Sign in with Slack's own trip codes; the rest are Slack setup's. */
-function slackTripErrorMessage(code: string, hostName: string | null): string {
+function slackTripErrorMessage(code: string): string {
   switch (code) {
     case BOT_SLACK_SIGN_IN_OFF:
       return translate('settings.linkedAccounts.slackOff', 'Linking Slack isn’t available yet.')
@@ -24,7 +23,7 @@ function slackTripErrorMessage(code: string, hostName: string | null): string {
         'This sign-in was started from another Orca account. Sign in with Slack again from this one.'
       )
     default:
-      return botSlackErrorMessage(code, hostName)
+      return translate('bots.slack.errors.generic', 'Slack didn’t finish. Try again.')
   }
 }
 

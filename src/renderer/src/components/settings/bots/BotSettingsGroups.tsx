@@ -1,4 +1,4 @@
-// Settings › Bots below the switches: each Orca account's Slack, Linear and GitHub once, then each
+// Settings › Bots below the switches: each Orca account's Linear, Discord and GitHub once, then each
 // computer's own group (its Enable switch, connectors, Google and Composio key).
 import React, { useState } from 'react'
 import { ChevronDown, ChevronRight, Laptop, Server, UserRound } from 'lucide-react'
@@ -16,10 +16,6 @@ import { GitHubAccountSettings } from '@/components/bots/github/GitHubAccountSet
 import { GoogleAccountSettings } from '@/components/bots/google/GoogleAccountSettings'
 import { useGoogleHost } from '@/components/bots/google/google-connect-client'
 import { LinearAccountSettings } from '@/components/bots/linear/LinearAccountSettings'
-import {
-  slackWorkspaces,
-  SlackWorkspacesSettings
-} from '@/components/bots/slack/SlackWorkspacesSettings'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -96,7 +92,7 @@ function SettingsGroup({
   )
 }
 
-/** An Orca account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
+/** An Orca account's Linear, Discord and GitHub, answered by one computer on it. */
 export function BotAccountGroup({ account }: { account: BotSettingsAccount }): React.JSX.Element {
   const t = useTranslate()
   const computers = account.computers.join(', ')
@@ -112,11 +108,6 @@ export function BotAccountGroup({ account }: { account: BotSettingsAccount }): R
             : computers
       }
     >
-      <SlackWorkspacesSettings
-        hostId={account.hostId}
-        botHostIds={account.hostIds}
-        account={account.email}
-      />
       <LinearAccountSettings hostId={account.hostId} hostName={account.hostName} />
       <DiscordAccountSettings
         hostId={account.hostId}
@@ -145,7 +136,7 @@ function connectorSummary(
         ? bots.some((bot) => bot.github)
         : id === 'google'
           ? googleConnected
-          : slackWorkspaces(bots).length > 0
+          : false
   if (connected) {
     return translate('settings.bots.slackConnected', 'Connected')
   }
@@ -155,7 +146,7 @@ function connectorSummary(
       ? translate('settings.bots.noGitHubBots', 'No bots on GitHub yet')
       : id === 'google'
         ? translate('settings.bots.googleNotConnected', 'Not connected yet')
-        : translate('settings.bots.noSlackWorkspaces', 'No Slack workspaces yet')
+        : translate('settings.bots.googleNotConnected', 'Not connected yet')
 }
 
 /** Where people can reach one computer's bots, and why not when its server isn't signed in. */

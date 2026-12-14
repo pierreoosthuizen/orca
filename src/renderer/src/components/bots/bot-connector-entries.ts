@@ -23,7 +23,6 @@ import { discordCardFace } from './discord/use-discord-who-can-ask'
 import { gitHubCardFace } from './github/bot-github-card-face'
 import { useGoogleHost } from './google/google-connect-client'
 import { linearCardFace } from './linear/bot-linear-card-face'
-import { slackCardFace } from './slack/bot-slack-card-face'
 import { botConnectorTitleSeparator } from './bot-connector-titles'
 import { translate } from '@/i18n/i18n'
 
@@ -110,27 +109,11 @@ export function useBotConnectorInventory(
 /** The list itself, from the bot and its sources. */
 export function botConnectorEntries(
   bot: Bot,
-  {
-    slack,
-    linear,
-    discord = { status: 'off' },
-    github,
-    google,
-    composio,
-    tools
-  }: BotConnectorSources,
+  { linear, discord = { status: 'off' }, github, google, composio, tools }: BotConnectorSources,
   t: Translate = translate
 ): BotConnectorEntry[] {
   return sharedBotConnectorEntries(bot, {
-    slack: (teamId) => {
-      const face = slackCardFace(slack, teamId, null)
-      return {
-        workspace: face.workspace,
-        // Can't check (signed in elsewhere aside) is not the owner's to fix.
-        needsOwner: face.next !== null && face.next !== 'retry',
-        updateNeeded: face.next === 'update'
-      }
-    },
+    slack: (teamId) => ({ workspace: teamId, needsOwner: false, updateNeeded: false }),
     linearNeedsOwner: (workspace) =>
       linearCardFace(workspace, linear, null).status?.tone === 'attention',
     discordNeedsOwner: (server) =>
