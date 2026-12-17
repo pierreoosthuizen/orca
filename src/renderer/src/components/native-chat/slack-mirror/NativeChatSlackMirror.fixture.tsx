@@ -5,7 +5,6 @@ import {
   NativeChatSlackMirrorContext,
   type NativeChatSlackMirror
 } from './native-chat-slack-mirror'
-import { NativeChatSlackMirrorItem } from './NativeChatSlackMirrorItem'
 import {
   NativeChatSlackMirrorPostLine,
   NativeChatSlackMirrorTag
@@ -60,36 +59,6 @@ export const on = defineFixture({
         itemId="y"
         post={{ state: 'failed', at: 1, error: 'transient' }}
       />
-      <div className="flex w-full">
-        <NativeChatSlackMirrorItem />
-      </div>
     </Frame>
   )
-})
-
-export const off = defineFixture({
-  width: 520,
-  render: () => (
-    <Frame value={mirror({ mirror: false })}>
-      <div className="flex w-full">
-        <NativeChatSlackMirrorItem />
-      </div>
-    </Frame>
-  )
-})
-
-export const menu = defineFixture({
-  width: 520,
-  render: () => (
-    <Frame value={mirror({})}>
-      <div className="flex w-full pt-48">
-        <NativeChatSlackMirrorItem />
-      </div>
-    </Frame>
-  ),
-  interact: async (frame) => {
-    const trigger = frame.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')
-    trigger?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
-    await new Promise((resolve) => setTimeout(resolve, 200))
-  }
 })

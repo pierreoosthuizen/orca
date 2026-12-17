@@ -7,12 +7,17 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { SlackMirrorPost } from '../../../../../shared/connectors/external-conversation-link'
 import {
   slackMirrorPostedAsker,
-  slackMirrorView
+  slackMirrorView,
+  type SlackMirrorCopy
 } from '../../../../../shared/connectors/slack-mirror-state'
 import { slackMirrorPostLine } from '../../../../../shared/connectors/slack-mirror-post-line'
 import { NativeChatConnectorAskerTag } from '../NativeChatConnectorAskerTag'
 import { useNativeChatSlackMirrorContext } from './native-chat-slack-mirror'
-import { useSlackMirrorCopy } from './NativeChatSlackMirrorItem'
+
+function useSlackMirrorCopy(): (copy: SlackMirrorCopy) => string {
+  const t = useTranslate()
+  return (copy) => t(copy.key, copy.text, copy.values)
+}
 
 /** The message's post, when the chat posts to a Slack thread and this message went (or is going). */
 export function useNativeChatSlackMirrorPost(itemId: string): SlackMirrorPost | undefined {
