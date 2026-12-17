@@ -25444,6 +25444,7 @@
       "stopReading": "Stop reading",
       "readAloudNoKey": "Add an OpenAI key in Settings → Voice to read replies aloud",
       "readAloudNothing": "Nothing to read aloud",
+      "readAloudDictating": "Stop dictating to read aloud",
       "readAloudFailed": "Read aloud failed",
       "readAloudOpenSettings": "Open Settings",
       "readAloudNoProvider": "Set up an OpenAI-compatible server in Settings → Voice to read replies aloud"

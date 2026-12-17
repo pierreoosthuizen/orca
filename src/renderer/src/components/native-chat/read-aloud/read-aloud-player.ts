@@ -122,9 +122,9 @@ function watchStore(): void {
   }
   const startedAt = place()
   unsubscribeStore = subscribeAppStoreKeys(
-    ['settings', 'activeWorktreeId', 'groupsByWorktree'],
+    ['settings', 'activeWorktreeId', 'groupsByWorktree', 'dictationState'],
     () => {
-      if (place() !== startedAt) {
+      if (place() !== startedAt || dictationLive()) {
         stop()
         return
       }
@@ -234,12 +234,22 @@ async function playUnit(gen: number, index: number): Promise<void> {
   })
 }
 
+// The microphone would transcribe the spoken reply into the draft.
+function dictationLive(): boolean {
+  const state = useAppStore.getState().dictationState
+  return state === 'starting' || state === 'listening'
+}
+
 export function toggle(messageId: string, row: HTMLElement | null): void {
   if (snapshot.messageId === messageId && snapshot.status !== 'idle') {
     stop()
     return
   }
   stop()
+  if (dictationLive()) {
+    toast(translate('components.native-chat.readAloudDictating', 'Stop dictating to read aloud'))
+    return
+  }
   const markdown = row?.querySelector('[data-native-chat-find-entry]')
   if (!row || !markdown) {
     return

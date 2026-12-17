@@ -132,8 +132,7 @@ export async function synthesizeSpeech(
   if (typeof text !== 'string' || text.length === 0 || text.length > READ_ALOUD_MAX_INPUT_CHARS) {
     throw new Error('Text to read aloud is empty or too long.')
   }
-  const target = await resolveSynthesisTarget(voice)
-
+  // Registered before the key read, so a cancel during that await still aborts the request.
   const controller = new AbortController()
   controllers.set(requestId, controller)
   const onExternalAbort = (): void => controller.abort(externalSignal?.reason)
@@ -144,6 +143,8 @@ export async function synthesizeSpeech(
   }
 
   try {
+    const target = await resolveSynthesisTarget(voice)
+    controller.signal.throwIfAborted()
     return await requestSpeech(target, text, controller.signal)
   } finally {
     externalSignal?.removeEventListener('abort', onExternalAbort)
