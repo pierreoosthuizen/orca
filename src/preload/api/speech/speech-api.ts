@@ -1,3 +1,8 @@
+import type {
+  ReadAloudCompatibleProvider,
+  ReadAloudCompatibleProviderSummary,
+  ReadAloudReadiness
+} from '../../../shared/speech/read-aloud'
 import type { SecretAtRestProtection } from '../../../shared/secure-storage/secret-at-rest-protection'
 import type { DictationCleanupResult } from '../../../shared/speech/dictation/dictation-cleanup'
 import type {
@@ -46,6 +51,15 @@ export type SpeechApi = {
     requestId: string
   ) => Promise<DictationCleanupResult>
   cancelDictationCleanup?: (requestId: string) => Promise<void>
+  /** Absent in the paired web client: read aloud runs in the desktop main process only. */
+  synthesize?: (args: { requestId: string; text: string }) => Promise<ArrayBuffer>
+  cancelSynthesis?: (requestId: string) => Promise<void>
+  getReadAloudReadiness?: () => Promise<ReadAloudReadiness>
+  getReadAloudCompatibleProvider?: () => Promise<ReadAloudCompatibleProviderSummary | null>
+  saveReadAloudCompatibleProvider?: (
+    provider: ReadAloudCompatibleProvider
+  ) => Promise<{ summary: ReadAloudCompatibleProviderSummary; audio: ArrayBuffer }>
+  clearReadAloudCompatibleProvider?: () => Promise<void>
   onPartialTranscript: (callback: (data: SpeechTranscriptEvent) => void) => () => void
   onFinalTranscript: (callback: (data: SpeechTranscriptEvent) => void) => () => void
   onSpeechPending: (callback: (data: SpeechPendingEvent) => void) => () => void

@@ -18,3 +18,9 @@
   background-color: color-mix(in srgb, var(--markdown-search-match-active) 60%, transparent);
   color: inherit;
 }
+
+:where(html.native-shell) [data-native-chat-root]::highlight(orca-read-aloud),
+:where(html.web-shell) [data-native-chat-root] ::highlight(orca-read-aloud) {
+  background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: inherit;
+}

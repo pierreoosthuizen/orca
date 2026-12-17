@@ -44,6 +44,7 @@ import {
   type DictationSessionEvent
 } from './dictation-session-machine'
 import { appStoreActions } from '@/store/actions'
+import { readAloudPlayer } from '../native-chat/read-aloud/read-aloud-player'
 
 export function DictationController() {
   const dictationState = useAppStoreKey('dictationState')
@@ -211,6 +212,7 @@ export function DictationController() {
     if (!canStartDictation(sessionRef.current.phase)) {
       return
     }
+    readAloudPlayer.stop()
 
     const modelId = voice?.sttModel
     if (!modelId) {

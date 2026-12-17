@@ -2,6 +2,7 @@ import type { SettingsSearchEntry } from '../search/settings-search'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
+import { getReadAloudSearchEntry } from './voice-read-aloud-search'
 
 export const VOICE_SETTING_ANCHORS = {
   mode: 'voice-dictation-mode',
@@ -37,6 +38,7 @@ export const getOpenaiTranscriptionSearchEntry = createLocalizedCatalog(
 )
 
 export const getVoicePaneSearchEntries = createLocalizedCatalog(() => [
+  getReadAloudSearchEntry(),
   {
     title: translate('auto.components.settings.voice.pane.search.dictationTitle', 'Dictation'),
     description: translate(
