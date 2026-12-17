@@ -25445,7 +25445,8 @@
       "readAloudNoKey": "Add an OpenAI key in Settings → Voice to read replies aloud",
       "readAloudNothing": "Nothing to read aloud",
       "readAloudFailed": "Read aloud failed",
-      "readAloudOpenSettings": "Open Settings"
+      "readAloudOpenSettings": "Open Settings",
+      "readAloudNoProvider": "Set up an OpenAI-compatible server in Settings → Voice to read replies aloud"
     },
     "tab": {
       "bar": {
@@ -26100,6 +26101,32 @@
             "textToSpeech": "text to speech",
             "tts": "tts",
             "voice": "voice"
+          },
+          "providerLabel": "Provider",
+          "openai": "OpenAI",
+          "compatible": "OpenAI-compatible server",
+          "modelLabel": "Model",
+          "serverLabel": "Server",
+          "serverMissing": "Set up a server that offers /audio/speech, such as a local Kokoro server.",
+          "serverChange": "Change",
+          "serverSetUp": "Set up",
+          "serverRemove": "Remove server",
+          "removeFailed": "Could not remove the server",
+          "dialog": {
+            "title": "Read-aloud server",
+            "description": "Reply text goes here only when this provider is selected. Saving speaks one short line to check the server.",
+            "baseUrl": "Base URL",
+            "model": "Model",
+            "voice": "Voice",
+            "apiKey": "API Key",
+            "keySaved": "Saved key kept",
+            "keyOptional": "Optional for local servers",
+            "stored": "Saved encrypted in ~/.orca when Electron encrypted storage is available.",
+            "save": "Save",
+            "failed": "Could not verify the server",
+            "baseUrlPlaceholder": "http://localhost:8880/v1",
+            "modelPlaceholder": "kokoro",
+            "voicePlaceholder": "af_bella"
           }
         }
       },

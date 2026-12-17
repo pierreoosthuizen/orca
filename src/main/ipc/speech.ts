@@ -81,7 +81,7 @@ export function registerSpeechHandlers(
     }
   })
 
-  registerSpeechSynthesisHandlers(ipc)
+  registerSpeechSynthesisHandlers(ipc, store)
 
   ipc.handle('speech:getCatalog', () => getSupportedSpeechModels(SPEECH_MODEL_CATALOG))
   ipc.handle('speech:getModelStates', () => getSpeechModelManager(store).getModelStates())

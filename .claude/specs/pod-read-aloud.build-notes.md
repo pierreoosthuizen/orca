@@ -58,3 +58,43 @@ Evidence is code reading plus the two committed tests. No end-to-end run was don
 
 - No end-to-end or visual check (no app launch, per instructions; needs Pierre's key).
 - The 5 pre-existing `check:changed` failures remain.
+
+## Amendment 1 (model and provider choice)
+
+Built on top of `4cfbc127854` (which already holds the review fixes `740cd045476`), same branch and worktree. Evidence is code plus tests; nothing was run in the app, and no real server was contacted.
+
+| AC    | Status | Evidence                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-13 | done   | Provider segmented control (OpenAI default / OpenAI-compatible server) in `src/renderer/src/components/settings/voice/VoiceReadAloudSettings.tsx`; stored as `VoiceSettings.readAloudProvider?` (`src/shared/speech/speech-types.ts`). Absent means OpenAI.                                                                                                                                                           |
+| AC-14 | done   | Model select (`gpt-4o-mini-tts` default, `tts-1`, `tts-1-hd`) stored as `readAloudModel?`. `readAloudVoicesFor(model)` in `src/shared/speech/read-aloud.ts` gives 13 voices for `gpt-4o-mini-tts` and 9 for the `tts-1` models; `resolveReadAloudVoice` falls back to `marin` where valid, else `coral`. Main applies the same resolution (`openai-speech-synthesis.ts` `resolveSynthesisTarget`). Not seen rendered. |
+| AC-15 | done   | Compatible-server row with Set up / Change / Remove (`VoiceReadAloudCompatibleRow.tsx`) and a separate dialog with base URL, model, key (optional) and free-text voice (`ReadAloudCompatibleProviderDialog.tsx`). Saved in its own `openai-compatible-tts-provider.enc` (`src/main/speech/openai-compatible-tts-provider-store.ts`). The transcription dialog and store are untouched.                                |
+| AC-16 | done   | `saveVerifiedReadAloudCompatibleProvider` (`openai-compatible-tts-provider-verification.ts`) speaks "Read aloud is ready." through the unsaved input with a 15 s timeout, fails closed (nothing saved on error, timeout or empty audio) and returns the audio, which the dialog plays. Errors show inline, sanitized by `requestSpeech`. One-line comment states it is stricter than transcription's check.           |
+| AC-17 | done   | `openAiCompatibleSpeechUrl` (`src/shared/speech/openai-compatible-speech-url.ts`) parses with `URL`, strips trailing slashes and `/audio/speech` or `/audio/transcriptions`, appends `/audio/speech`, keeps the query, rejects embedded credentials. The store's blank-key rule uses `isSameReadAloudEndpoint`. Key header is omitted when the key is empty.                                                          |
+
+Binding corrections applied:
+
+- **F1:** `registerSpeechSynthesisHandlers(ipc, store)` reads provider, model and voice from the store; `speech:synthesize` takes only `{ requestId, text }` (no `voice`).
+- **F2:** `openAiCompatibleTtsProviderEnvelopeFile()` added to the list in `orcad-plaintext-credential-migration.ts`.
+- **F3:** new `speech:getReadAloudReadiness` returns `{ ready, reason }`; the player uses it and `showNotReadyToast` names the missing piece. A keyless compatible server is ready.
+- **F4:** verification builds its target from the dialog input, 15 s timeout, fails closed.
+- **F5:** URL rules as above.
+- All four new channels are in `SPEECH_IPC_CHANNELS`; the four preload methods are optional in `SpeechApi`.
+
+### Commands run
+
+| Command                                                                                                                                                                 | Result                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `pnpm test` on the 4 test files (`read-aloud-text`, `openai-speech-synthesis`, `openai-compatible-speech-url`, `openai-compatible-tts-provider-store`) `--maxWorkers=2` | pass: 4 files, 16 tests      |
+| `pnpm tc:web`, `pnpm tc:node`, `pnpm tc:cli`                                                                                                                            | pass                         |
+| `oxfmt`, `oxlint` on the changed files                                                                                                                                  | pass                         |
+| `pnpm sync:localization-catalog`                                                                                                                                        | pass                         |
+| `pnpm check:changed`                                                                                                                                                    | not re-run (per instruction) |
+
+### Deviations
+
+- The URL test lives beside its source, in `src/shared/speech/openai-compatible-speech-url.test.ts`, since the file is shared code; the spec gave no folder.
+- The provider-cross-wiring check (OpenAI key never sent to the compatible URL) sits in `openai-compatible-tts-provider-store.test.ts` and calls `synthesizeSpeech` with the key stores and HTTP client mocked.
+- The compatible voice is required in the dialog (the server needs one); the spec did not say.
+- `speech:getOpenAiApiKeyStatus` is no longer used by the player; it is kept for the settings pane.
+- The existing `openai-speech-synthesis.test.ts` was updated for the new signature (`synthesizeSpeech(args, voiceSettings)`).
+- The commit trailer names Claude Sonnet 5.5, the model that did this work, as you asked.

@@ -4,7 +4,14 @@ const fetchMock = vi.hoisted(() => vi.fn())
 const readKeyMock = vi.hoisted(() => vi.fn())
 
 vi.mock('../network/http-client', () => ({ getMainHttpClient: () => ({ fetch: fetchMock }) }))
-vi.mock('./openai-api-key-store', () => ({ readOpenAiSpeechApiKey: readKeyMock }))
+vi.mock('./openai-api-key-store', () => ({
+  readOpenAiSpeechApiKey: readKeyMock,
+  hasOpenAiSpeechApiKey: vi.fn()
+}))
+vi.mock('./openai-compatible-tts-provider-store', () => ({
+  readOpenAiCompatibleTtsProvider: vi.fn(),
+  canReadOpenAiCompatibleTtsProvider: vi.fn()
+}))
 
 import { synthesizeSpeech } from './openai-speech-synthesis'
 
@@ -16,10 +23,9 @@ describe('synthesizeSpeech', () => {
 
   it('rejects without calling the network when no key is saved', async () => {
     readKeyMock.mockRejectedValue(new Error('OpenAI API key is not configured'))
-    const rejection = expect(
-      synthesizeSpeech({ requestId: 'r1', text: 'Hello.', voice: 'marin' })
-    ).rejects
-    await rejection.toThrow('OpenAI API key is not configured')
+    await expect(synthesizeSpeech({ requestId: 'r1', text: 'Hello.' }, undefined)).rejects.toThrow(
+      'OpenAI API key is not configured'
+    )
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -30,14 +36,14 @@ describe('synthesizeSpeech', () => {
         status: 401
       })
     )
-    await expect(
-      synthesizeSpeech({ requestId: 'r2', text: 'Hello.', voice: 'marin' })
-    ).rejects.toThrow('bad key [redacted]')
+    await expect(synthesizeSpeech({ requestId: 'r2', text: 'Hello.' }, undefined)).rejects.toThrow(
+      'bad key [redacted]'
+    )
   })
 
   it('rejects text over 4096 characters before reading the key', async () => {
     await expect(
-      synthesizeSpeech({ requestId: 'r3', text: 'a'.repeat(4097), voice: 'marin' })
+      synthesizeSpeech({ requestId: 'r3', text: 'a'.repeat(4097) }, undefined)
     ).rejects.toThrow()
     expect(readKeyMock).not.toHaveBeenCalled()
   })

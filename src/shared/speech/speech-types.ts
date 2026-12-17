@@ -150,6 +150,10 @@ export type VoiceSettings = {
   readAloudVoice?: string
   /** Read-aloud playback speed. Absent = 1. */
   readAloudSpeed?: number
+  /** Where read-aloud text goes. Absent = 'openai'. */
+  readAloudProvider?: 'openai' | 'openai-compatible'
+  /** OpenAI speech model. Absent = 'gpt-4o-mini-tts'. */
+  readAloudModel?: string
 }
 
 /** Where a dictation goes: an engine in the desktop's own process takes repoTerms, a host resolves worktreeId itself. */

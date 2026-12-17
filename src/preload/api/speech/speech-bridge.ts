@@ -1,3 +1,8 @@
+import type {
+  ReadAloudCompatibleProvider,
+  ReadAloudCompatibleProviderSummary,
+  ReadAloudReadiness
+} from '../../../shared/speech/read-aloud'
 import type { SecretAtRestProtection } from '../../../shared/secure-storage/secret-at-rest-protection'
 import type { DictationCleanupResult } from '../../../shared/speech/dictation/dictation-cleanup'
 import { ipcRenderer } from 'electron'
@@ -109,10 +114,20 @@ export const speechApi = {
     ipcRenderer.invoke('speech:cleanUpDictation', { text, context, requestId }),
   cancelDictationCleanup: (requestId: string): Promise<void> =>
     ipcRenderer.invoke('speech:cancelDictationCleanup', requestId),
-  synthesize: (args: { requestId: string; text: string; voice: string }): Promise<ArrayBuffer> =>
+  synthesize: (args: { requestId: string; text: string }): Promise<ArrayBuffer> =>
     ipcRenderer.invoke('speech:synthesize', args),
   cancelSynthesis: (requestId: string): Promise<void> =>
     ipcRenderer.invoke('speech:cancelSynthesis', requestId),
+  getReadAloudReadiness: (): Promise<ReadAloudReadiness> =>
+    ipcRenderer.invoke('speech:getReadAloudReadiness'),
+  getReadAloudCompatibleProvider: (): Promise<ReadAloudCompatibleProviderSummary | null> =>
+    ipcRenderer.invoke('speech:getReadAloudCompatibleProvider'),
+  saveReadAloudCompatibleProvider: (
+    provider: ReadAloudCompatibleProvider
+  ): Promise<{ summary: ReadAloudCompatibleProviderSummary; audio: ArrayBuffer }> =>
+    ipcRenderer.invoke('speech:saveReadAloudCompatibleProvider', provider),
+  clearReadAloudCompatibleProvider: (): Promise<void> =>
+    ipcRenderer.invoke('speech:clearReadAloudCompatibleProvider'),
 
   onPartialTranscript: (callback: (data: SpeechTranscriptEvent) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, data: SpeechTranscriptEvent): void =>

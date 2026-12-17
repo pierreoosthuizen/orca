@@ -3,7 +3,7 @@ import { createNonSecureContextUuid } from '../../../../../shared/identifiers/no
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
-import { ipcMessage, showNoKeyToast, voiceSettings } from './read-aloud-support'
+import { ipcMessage, showNotReadyToast, voiceSettings } from './read-aloud-support'
 import {
   extractReadAloudSentences,
   splitForSynthesis,
@@ -166,7 +166,7 @@ function request(index: number): Request | null {
     const requestId = createNonSecureContextUuid()
     const speech = window.api.speech
     const promise = speech.synthesize
-      ? speech.synthesize({ requestId, text: unit.text, voice: voiceSettings().voice })
+      ? speech.synthesize({ requestId, text: unit.text })
       : Promise.reject(new Error('Read aloud is not available here'))
     existing = { requestId, promise }
     requests.set(index, existing)
@@ -258,14 +258,14 @@ export function toggle(messageId: string, row: HTMLElement | null): void {
   )
   setSnapshot({ messageId, status: 'loading' })
   watchStore()
-  void window.api.speech.getOpenAiApiKeyStatus().then(
-    (status) => {
+  void window.api.speech.getReadAloudReadiness?.().then(
+    (readiness) => {
       if (gen !== generation) {
         return
       }
-      if (!status.configured) {
+      if (!readiness.ready) {
         stop()
-        showNoKeyToast()
+        showNotReadyToast(readiness.reason)
         return
       }
       void playUnit(gen, 0)
