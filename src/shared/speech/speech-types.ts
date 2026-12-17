@@ -146,6 +146,10 @@ export type VoiceSettings = {
   aiCleanupInstructions?: string
   /** Said to take back what came just before it; only AI cleanup acts on it. Absent = "scratch that". */
   dictationCorrectionWord?: string
+  /** Read-aloud voice for chat replies. Absent = 'marin'. */
+  readAloudVoice?: string
+  /** Read-aloud playback speed. Absent = 1. */
+  readAloudSpeed?: number
 }
 
 /** Where a dictation goes: an engine in the desktop's own process takes repoTerms, a host resolves worktreeId itself. */

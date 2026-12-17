@@ -25439,7 +25439,13 @@
         "seconds": "{{seconds}}s",
         "minutesSeconds": "{{minutes}}m {{seconds}}s",
         "hoursMinutesSeconds": "{{hours}}h {{minutes}}m {{seconds}}s"
-      }
+      },
+      "readAloud": "Read aloud",
+      "stopReading": "Stop reading",
+      "readAloudNoKey": "Add an OpenAI key in Settings → Voice to read replies aloud",
+      "readAloudNothing": "Nothing to read aloud",
+      "readAloudFailed": "Read aloud failed",
+      "readAloudOpenSettings": "Open Settings"
     },
     "tab": {
       "bar": {
@@ -26077,7 +26083,25 @@
           "correctionWordDescription": "Say it to take back what you just said: “at four, {{word}}, at five”.",
           "correctionWordOff": "None"
         },
-        "localOnlyNotice": "Dictate in any pane on this computer. {{host}} keeps its own settings."
+        "localOnlyNotice": "Dictate in any pane on this computer. {{host}} keeps its own settings.",
+        "readAloud": {
+          "title": "Read aloud",
+          "searchDescription": "Voice, speed and OpenAI key for reading chat replies aloud.",
+          "keyLabel": "OpenAI speech",
+          "keyConfigured": "API key saved. Reply text is sent to OpenAI only to be spoken.",
+          "keyMissing": "Add an OpenAI API key to read chat replies aloud.",
+          "change": "Change key",
+          "add": "Add key",
+          "remove": "Remove key",
+          "voiceLabel": "Voice",
+          "speedLabel": "Speed",
+          "keyword": {
+            "readAloud": "read aloud",
+            "textToSpeech": "text to speech",
+            "tts": "tts",
+            "voice": "voice"
+          }
+        }
       },
       "advanced": {
         "localOnlyNotice": "Compatibility settings apply to this computer only. {{host}} keeps its own settings."
@@ -31138,7 +31162,8 @@
         "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
         "handOffExpired": "That hand-off expired or was already used. Try again.",
         "tripExpired": "Slack didn’t finish. A newer sign-in may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Sign in with Slack again from this one."
+        "wrongAccount": "This sign-in was started from another Orca account. Sign in with Slack again from this one.",
+        "generic": "Slack didn’t finish. Try again."
       },
       "howToAsk": "Mention <code>@{{name}}</code> in a channel, or send it a direct message.",
       "handOff": {

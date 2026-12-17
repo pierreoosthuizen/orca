@@ -18,6 +18,7 @@ export function NativeChatAgentControls({
   timestamp,
   onScrollToTop,
   action,
+  readAloud,
   className
 }: {
   markdown: string
@@ -27,6 +28,8 @@ export function NativeChatAgentControls({
   onScrollToTop: () => void
   /** A row action of its own, drawn beside Copy (Fork). */
   action?: React.ReactNode
+  /** The Read aloud button, drawn just before Scroll to top. */
+  readAloud?: React.ReactNode
   className?: string
 }): React.JSX.Element {
   const t = useTranslate()
@@ -62,6 +65,7 @@ export function NativeChatAgentControls({
         />
       ) : null}
       {action}
+      {readAloud}
       <Tooltip>
         <TooltipTrigger asChild aria-describedby={undefined}>
           <button

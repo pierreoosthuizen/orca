@@ -46,6 +46,9 @@ export type SpeechApi = {
     requestId: string
   ) => Promise<DictationCleanupResult>
   cancelDictationCleanup?: (requestId: string) => Promise<void>
+  /** Absent in the paired web client: read aloud runs in the desktop main process only. */
+  synthesize?: (args: { requestId: string; text: string; voice: string }) => Promise<ArrayBuffer>
+  cancelSynthesis?: (requestId: string) => Promise<void>
   onPartialTranscript: (callback: (data: SpeechTranscriptEvent) => void) => () => void
   onFinalTranscript: (callback: (data: SpeechTranscriptEvent) => void) => () => void
   onSpeechPending: (callback: (data: SpeechPendingEvent) => void) => () => void

@@ -7,6 +7,8 @@ import { registerLazyIpcHandleGroup } from './lazy-ipc-handle-group'
 export const SPEECH_IPC_CHANNELS = [
   'speech:cleanUpDictation',
   'speech:cancelDictationCleanup',
+  'speech:synthesize',
+  'speech:cancelSynthesis',
   'speech:getCatalog',
   'speech:getModelStates',
   'speech:getOpenAiApiKeyStatus',

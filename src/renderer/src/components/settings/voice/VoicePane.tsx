@@ -7,6 +7,7 @@ import type { SpeechModelManifest, VoiceSettings } from '../../../../../shared/s
 import { toast } from 'sonner'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { OpenAiTranscriptionKeyDialog } from './OpenAiTranscriptionKeyDialog'
+import { VoiceReadAloudSettings } from './VoiceReadAloudSettings'
 import { OpenAiCompatibleProviderDialog } from './OpenAiCompatibleProviderDialog'
 import { OpenAiTranscriptionSettingsRow } from './OpenAiTranscriptionSettingsRow'
 import {
@@ -276,6 +277,14 @@ export function VoicePane({
 
   return (
     <div ref={handlePaneRef} className="flex flex-col gap-10">
+      <VoiceReadAloudSettings
+        voiceSettings={voiceSettings}
+        pending={openAiKeyPending}
+        onConfigure={() => openOpenAiDialog(null)}
+        onClear={() => void clearOpenAiApiKey()}
+        onUpdateVoiceSettings={updateVoiceSettings}
+      />
+
       <VoiceDictationSettings
         voiceSettings={voiceSettings}
         catalogLoaded={loadedCatalog !== null}
