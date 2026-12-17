@@ -9,6 +9,7 @@ import {
   NativeChatWorkerApprovalTimeline,
   nativeChatWorkerApprovalParty
 } from './worker-approvals/NativeChatWorkerApprovals'
+import { BotChatSwitchScopeContext } from '../bots/bot-chat-switch'
 import { HandoffCardsContext } from './handoff-cards/handoff-cards-context'
 import type { HandoffCardsValue } from './handoff-cards/handoff-cards-context'
 
@@ -23,6 +24,7 @@ export function NativeChatStructuredTranscript({
   forks,
   orcaStop,
   setup,
+  switchScope,
   target,
   resetCount,
   listRef,
@@ -35,6 +37,7 @@ export function NativeChatStructuredTranscript({
   forks: RowActions['forks']
   orcaStop: ComponentProps<typeof NativeChatOrcaStopContext.Provider>['value']
   setup: ComponentProps<typeof NativeChatHostSetupContext.Provider>['value']
+  switchScope: ComponentProps<typeof BotChatSwitchScopeContext.Provider>['value']
   target: ComponentProps<typeof NativeChatWorkerApprovalTimeline>['target']
   resetCount: number
   listRef: Transcripts['ref']
@@ -58,45 +61,47 @@ export function NativeChatStructuredTranscript({
       <NativeChatRowActionsProvider pane={pane} chat={chat} forks={forks}>
         <NativeChatOrcaStopContext.Provider value={orcaStop}>
           <NativeChatHostSetupContext.Provider value={setup}>
-            <NativeChatWorkerApprovalTimeline
-              party={nativeChatWorkerApprovalParty(pane)}
-              target={target}
-            >
-              {(timedRows) => (
-                <NativeChatSubagentTranscripts
-                  find={transcript.find}
-                  // A rewind or a /clear replaces the conversation; switching chats reuses the list.
-                  key={resetCount}
-                  paneKey={transcript.paneKey}
-                  ref={listRef}
-                  session={transcript.session}
-                  journalItems={controller.journalItems}
-                  journalSubmissions={controller.submissions}
-                  journalLatestTurn={controller.latestTurn}
-                  journalHostWork={controller.hostWork}
-                  subagentRoster={controller.subagentRoster}
-                  railOutline={controller.railOutline}
-                  isVisible={transcript.isVisible}
-                  isWorking={controller.isWorking}
-                  expandSignal={false}
-                  workingStartedAt={controller.workingStartedAt}
-                  settledTurns={controller.settledTurns}
-                  awaitingInput={transcript.awaitingInput}
-                  turnActivity={controller.turnActivity}
-                  stopping={transcript.stopping}
-                  structuredAttachments
-                  runtimeContext={transcript.runtimeContext}
-                  deliveryNotices={transcript.deliveryNotices}
-                  {...{
-                    turnBot: transcript.turnBot,
-                    botHome: transcript.botHome,
-                    timedRows,
-                    transport: transcript.transport
-                  }}
-                  workerChip={<NativeChatWorkerChipSlot />}
-                />
-              )}
-            </NativeChatWorkerApprovalTimeline>
+            <BotChatSwitchScopeContext.Provider value={switchScope}>
+              <NativeChatWorkerApprovalTimeline
+                party={nativeChatWorkerApprovalParty(pane)}
+                target={target}
+              >
+                {(timedRows) => (
+                  <NativeChatSubagentTranscripts
+                    find={transcript.find}
+                    // A rewind or a /clear replaces the conversation; switching chats reuses the list.
+                    key={resetCount}
+                    paneKey={transcript.paneKey}
+                    ref={listRef}
+                    session={transcript.session}
+                    journalItems={controller.journalItems}
+                    journalSubmissions={controller.submissions}
+                    journalLatestTurn={controller.latestTurn}
+                    journalHostWork={controller.hostWork}
+                    subagentRoster={controller.subagentRoster}
+                    railOutline={controller.railOutline}
+                    isVisible={transcript.isVisible}
+                    isWorking={controller.isWorking}
+                    expandSignal={false}
+                    workingStartedAt={controller.workingStartedAt}
+                    settledTurns={controller.settledTurns}
+                    awaitingInput={transcript.awaitingInput}
+                    turnActivity={controller.turnActivity}
+                    stopping={transcript.stopping}
+                    structuredAttachments
+                    runtimeContext={transcript.runtimeContext}
+                    deliveryNotices={transcript.deliveryNotices}
+                    {...{
+                      turnBot: transcript.turnBot,
+                      botHome: transcript.botHome,
+                      timedRows,
+                      transport: transcript.transport
+                    }}
+                    workerChip={<NativeChatWorkerChipSlot />}
+                  />
+                )}
+              </NativeChatWorkerApprovalTimeline>
+            </BotChatSwitchScopeContext.Provider>
           </NativeChatHostSetupContext.Provider>
         </NativeChatOrcaStopContext.Provider>
       </NativeChatRowActionsProvider>
