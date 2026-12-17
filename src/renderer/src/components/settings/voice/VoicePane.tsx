@@ -277,14 +277,6 @@ export function VoicePane({
 
   return (
     <div ref={handlePaneRef} className="flex flex-col gap-10">
-      <VoiceReadAloudSettings
-        voiceSettings={voiceSettings}
-        pending={openAiKeyPending}
-        onConfigure={() => openOpenAiDialog(null)}
-        onClear={() => void clearOpenAiApiKey()}
-        onUpdateVoiceSettings={updateVoiceSettings}
-      />
-
       <VoiceDictationSettings
         voiceSettings={voiceSettings}
         catalogLoaded={loadedCatalog !== null}
@@ -358,6 +350,14 @@ export function VoicePane({
         voiceSettings={voiceSettings}
         onUpdateVoiceSettings={updateVoiceSettings}
         writeSourceControlAiSettings={writeSourceControlAiSettings}
+      />
+
+      <VoiceReadAloudSettings
+        voiceSettings={voiceSettings}
+        pending={openAiKeyPending}
+        onConfigure={() => openOpenAiDialog(null)}
+        onClear={() => void clearOpenAiApiKey()}
+        onUpdateVoiceSettings={updateVoiceSettings}
       />
 
       <SettingsGroup title={t('components.settings.voice.advanced.title', 'Advanced')}>

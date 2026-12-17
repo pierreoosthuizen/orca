@@ -3,12 +3,7 @@ import { createNonSecureContextUuid } from '../../../../../shared/identifiers/no
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
-import { openVoiceSettings } from '../../dictation/dictation-toasts'
-import {
-  DEFAULT_READ_ALOUD_SPEED,
-  DEFAULT_READ_ALOUD_VOICE,
-  isReadAloudVoice
-} from '../../../../../shared/speech/read-aloud'
+import { ipcMessage, showNoKeyToast, voiceSettings } from './read-aloud-support'
 import {
   extractReadAloudSentences,
   splitForSynthesis,
@@ -43,21 +38,15 @@ function setSnapshot(next: ReadAloudSnapshot): void {
   }
 }
 
-function voiceSettings(): { voice: string; speed: number } {
-  const voice = useAppStore.getState().settings?.voice
-  return {
-    voice: isReadAloudVoice(voice?.readAloudVoice)
-      ? voice.readAloudVoice
-      : DEFAULT_READ_ALOUD_VOICE,
-    speed: voice?.readAloudSpeed ?? DEFAULT_READ_ALOUD_SPEED
-  }
-}
-
 function paintHighlight(): void {
   if (typeof CSS === 'undefined' || !('highlights' in CSS) || typeof Highlight !== 'function') {
     return
   }
-  const ranges = rowSentences[currentSentence]?.ranges ?? []
+  let ranges = rowSentences[currentSentence]?.ranges ?? []
+  if (ranges.length > 0 && !ranges.every((range) => range.startContainer.isConnected)) {
+    rederiveRanges()
+    ranges = rowSentences[currentSentence]?.ranges ?? []
+  }
   if (ranges.length > 0 && ranges.every((range) => range.startContainer.isConnected)) {
     const highlight = new Highlight()
     for (const range of ranges) {
@@ -120,20 +109,29 @@ function stopStoreWatch(): void {
 
 function watchStore(): void {
   stopStoreWatch()
+  // The tab the user is looking at: the active group's active tab, in the active worktree.
   const place = (): string => {
     const state = useAppStore.getState()
-    return `${state.activeWorktreeId}|${state.activeTabId}`
+    const worktreeId = state.activeWorktreeId
+    const groupId = worktreeId ? state.activeGroupIdByWorktree[worktreeId] : undefined
+    const group = worktreeId
+      ? state.groupsByWorktree[worktreeId]?.find((candidate) => candidate.id === groupId)
+      : undefined
+    return `${worktreeId}|${groupId}|${group?.activeTabId}`
   }
   const startedAt = place()
-  unsubscribeStore = subscribeAppStoreKeys(['settings', 'activeTabId', 'activeWorktreeId'], () => {
-    if (place() !== startedAt) {
-      stop()
-      return
+  unsubscribeStore = subscribeAppStoreKeys(
+    ['settings', 'activeWorktreeId', 'activeGroupIdByWorktree', 'groupsByWorktree'],
+    () => {
+      if (place() !== startedAt) {
+        stop()
+        return
+      }
+      if (audio) {
+        audio.playbackRate = voiceSettings().speed
+      }
     }
-    if (audio) {
-      audio.playbackRate = voiceSettings().speed
-    }
-  })
+  )
 }
 
 export function stop(): void {
@@ -149,11 +147,6 @@ export function stop(): void {
   if (snapshot.status !== 'idle') {
     setSnapshot({ messageId: null, status: 'idle' })
   }
-}
-
-function ipcMessage(error: unknown): string {
-  const message = error instanceof Error ? error.message : ''
-  return message.replace(/^Error invoking remote method '[^']*': (Error: )?/, '')
 }
 
 function fail(message: string): void {
@@ -271,18 +264,7 @@ export function toggle(messageId: string, row: HTMLElement | null): void {
       }
       if (!status.configured) {
         stop()
-        toast.error(
-          translate(
-            'components.native-chat.readAloudNoKey',
-            'Add an OpenAI key in Settings → Voice to read replies aloud'
-          ),
-          {
-            action: {
-              label: translate('components.native-chat.readAloudOpenSettings', 'Open Settings'),
-              onClick: openVoiceSettings
-            }
-          }
-        )
+        showNoKeyToast()
         return
       }
       void playUnit(gen, 0)
