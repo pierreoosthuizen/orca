@@ -198,7 +198,10 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     reveal: submits,
     sendBlockedReason: hostSendGate.sendBlockedReason ?? install.sendBlockedReason
   })
-  const handoffCardsOn = useAppStoreKey('settings', (settings) => settings?.nativeChatHandoffCards === true)
+  const handoffCardsOn = useAppStoreKey(
+    'settings',
+    (settings) => settings?.nativeChatHandoffCards === true
+  )
   const handoff = useHandoffCards({
     enabled: handoffCardsOn,
     sessionId: props.sessionId,
