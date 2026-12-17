@@ -109,19 +109,20 @@ function stopStoreWatch(): void {
 
 function watchStore(): void {
   stopStoreWatch()
-  // The tab the user is looking at: the active group's active tab, in the active worktree.
+  // The row's own tab: pressing the button focused its group, so pin that group and ignore later focus moves to other panes.
+  const startState = useAppStore.getState()
+  const worktreeId = startState.activeWorktreeId
+  const groupId = worktreeId ? startState.activeGroupIdByWorktree[worktreeId] : undefined
   const place = (): string => {
     const state = useAppStore.getState()
-    const worktreeId = state.activeWorktreeId
-    const groupId = worktreeId ? state.activeGroupIdByWorktree[worktreeId] : undefined
     const group = worktreeId
       ? state.groupsByWorktree[worktreeId]?.find((candidate) => candidate.id === groupId)
       : undefined
-    return `${worktreeId}|${groupId}|${group?.activeTabId}`
+    return `${state.activeWorktreeId}|${group?.activeTabId}`
   }
   const startedAt = place()
   unsubscribeStore = subscribeAppStoreKeys(
-    ['settings', 'activeWorktreeId', 'activeGroupIdByWorktree', 'groupsByWorktree'],
+    ['settings', 'activeWorktreeId', 'groupsByWorktree'],
     () => {
       if (place() !== startedAt) {
         stop()

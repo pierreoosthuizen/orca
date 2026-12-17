@@ -21,6 +21,6 @@
 
 :where(html.native-shell) [data-native-chat-root]::highlight(orca-read-aloud),
 :where(html.web-shell) [data-native-chat-root] ::highlight(orca-read-aloud) {
-  background-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background-color: color-mix(in srgb, var(--primary) 14%, transparent);
   color: inherit;
 }
