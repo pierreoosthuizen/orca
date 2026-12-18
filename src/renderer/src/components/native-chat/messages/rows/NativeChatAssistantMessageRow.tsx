@@ -21,6 +21,7 @@ import { NativeChatHandoffCodeBlock } from '../../handoff-cards/NativeChatHandof
 import { NativeChatAgentControls } from '../actions/NativeChatAgentControls'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
 import { NativeChatForkAction } from '../actions/NativeChatForkAction'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { NativeChatReadAloudButton } from '../../read-aloud/NativeChatReadAloudButton'
 import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work-run'
 import { useTranslate } from '@/i18n/use-translate'
@@ -53,6 +54,10 @@ export function NativeChatAssistantMessageRow({
   scrollToTop: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const readAloudOn = useAppStoreKey(
+    'settings',
+    (settings) => settings?.voice?.readAloudEnabled !== false
+  )
   const {
     message,
     activeTurnIsWorking,
@@ -148,7 +153,7 @@ export function NativeChatAssistantMessageRow({
           onScrollToTop={scrollToTop}
           action={fork ? <NativeChatForkAction itemId={message.id} fork={fork} /> : null}
           readAloud={
-            words.length > 0 && window.api?.speech?.synthesize ? (
+            words.length > 0 && readAloudOn && window.api?.speech?.synthesize ? (
               <NativeChatReadAloudButton messageId={message.id} rowRef={rowRef} />
             ) : null
           }

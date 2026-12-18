@@ -25531,7 +25531,11 @@
       "readAloudDictating": "Stop dictating to read aloud",
       "readAloudFailed": "Read aloud failed",
       "readAloudOpenSettings": "Open Settings",
-      "readAloudNoProvider": "Set up an OpenAI-compatible server in Settings → Voice to read replies aloud"
+      "readAloudNoProvider": "Set up an OpenAI-compatible server in Settings → Voice to read replies aloud",
+      "readAloudToggle": {
+        "turnOff": "Hide Read aloud on replies",
+        "turnOn": "Show Read aloud on replies"
+      }
     },
     "tab": {
       "bar": {
@@ -26218,7 +26222,9 @@
             "baseUrlPlaceholder": "http://localhost:8880/v1",
             "modelPlaceholder": "kokoro",
             "voicePlaceholder": "af_bella"
-          }
+          },
+          "enabledLabel": "Show Read aloud on replies",
+          "enabledDescription": "Adds a Read aloud button to assistant replies in chat."
         }
       },
       "advanced": {

@@ -146,6 +146,8 @@ export type VoiceSettings = {
   aiCleanupInstructions?: string
   /** Said to take back what came just before it; only AI cleanup acts on it. Absent = "scratch that". */
   dictationCorrectionWord?: string
+  /** Shows the Read aloud button on chat replies. Absent = on. */
+  readAloudEnabled?: boolean
   /** Read-aloud voice for chat replies. Absent = 'marin'. */
   readAloudVoice?: string
   /** Read-aloud playback speed. Absent = 1. */
