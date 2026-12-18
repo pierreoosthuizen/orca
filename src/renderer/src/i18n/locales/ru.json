@@ -3559,17 +3559,6 @@
           "performance": "производительность",
           "startup": "запуск"
         }
-      },
-      "slackQuestionCards": {
-        "title": "Карточки с вопросами в Slack для Bots",
-        "description": "Когда по элементу нужен ваш ответ, Bots отправляют вопрос в виде карточки в Slack.",
-        "kw": {
-          "slack": "slack",
-          "question": "вопрос",
-          "cards": "карточки",
-          "bots": "боты",
-          "items": "элементы"
-        }
       }
     },
     "recoverServer": {

@@ -2314,17 +2314,6 @@
           "performance": "パフォーマンス",
           "startup": "起動"
         }
-      },
-      "slackQuestionCards": {
-        "title": "Bots 用の Slack 質問カード",
-        "description": "アイテムへの回答が必要なときに、Bots が Slack のカードで質問します。",
-        "kw": {
-          "slack": "slack",
-          "question": "質問",
-          "cards": "カード",
-          "bots": "ボット",
-          "items": "アイテム"
-        }
       }
     },
     "recoverServer": {

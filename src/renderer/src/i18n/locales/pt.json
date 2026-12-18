@@ -4465,17 +4465,6 @@
           "performance": "desempenho",
           "startup": "inicialização"
         }
-      },
-      "slackQuestionCards": {
-        "title": "Cartões de perguntas do Slack para Bots",
-        "description": "Quando um item precisa da sua resposta, os bots enviam a pergunta em um cartão no Slack.",
-        "kw": {
-          "slack": "slack",
-          "question": "pergunta",
-          "cards": "cartões",
-          "bots": "bots",
-          "items": "itens"
-        }
       }
     },
     "recoverServer": {
