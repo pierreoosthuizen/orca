@@ -10,6 +10,10 @@ export function voiceSettings(): { speed: number } {
   }
 }
 
+export function readAloudEnabled(): boolean {
+  return useAppStore.getState().settings?.voice?.readAloudEnabled !== false
+}
+
 export function ipcMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : ''
   return message.replace(/^Error invoking remote method '[^']*': (Error: )?/, '')

@@ -3,7 +3,12 @@ import { createNonSecureContextUuid } from '../../../../../shared/identifiers/no
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
-import { ipcMessage, showNotReadyToast, voiceSettings } from './read-aloud-support'
+import {
+  ipcMessage,
+  readAloudEnabled,
+  showNotReadyToast,
+  voiceSettings
+} from './read-aloud-support'
 import {
   extractReadAloudSentences,
   splitForSynthesis,
@@ -124,7 +129,7 @@ function watchStore(): void {
   unsubscribeStore = subscribeAppStoreKeys(
     ['settings', 'activeWorktreeId', 'groupsByWorktree', 'dictationState'],
     () => {
-      if (place() !== startedAt || dictationLive()) {
+      if (place() !== startedAt || dictationLive() || !readAloudEnabled()) {
         stop()
         return
       }

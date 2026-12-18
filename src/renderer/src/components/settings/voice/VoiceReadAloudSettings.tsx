@@ -14,7 +14,11 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
-import { SettingsRow, SettingsSegmentedControl } from '../form-controls/SettingsFormControls'
+import {
+  SettingsRow,
+  SettingsSegmentedControl,
+  SettingsSwitchRow
+} from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { VoiceReadAloudCompatibleRow } from './VoiceReadAloudCompatibleRow'
 
@@ -50,6 +54,15 @@ export function VoiceReadAloudSettings({
 
   return (
     <SettingsGroup title={t('components.settings.voice.readAloud.title', 'Read aloud')}>
+      <SettingsSwitchRow
+        label={t('components.settings.voice.readAloud.enabledLabel', 'Show Read aloud on replies')}
+        description={t(
+          'components.settings.voice.readAloud.enabledDescription',
+          'Adds a Read aloud button to assistant replies in chat.'
+        )}
+        checked={voiceSettings.readAloudEnabled !== false}
+        onChange={(checked) => onUpdateVoiceSettings({ readAloudEnabled: checked })}
+      />
       <SettingsRow
         label={t('components.settings.voice.readAloud.providerLabel', 'Provider')}
         labelId={providerLabelId}
