@@ -2996,17 +2996,6 @@
           "performance": "performance",
           "startup": "démarrage"
         }
-      },
-      "slackQuestionCards": {
-        "title": "Cartes de questions Slack pour Bots",
-        "description": "Lorsqu’un élément nécessite une réponse de votre part, les bots vous posent la question dans une carte Slack.",
-        "kw": {
-          "slack": "slack",
-          "question": "question",
-          "cards": "cartes",
-          "bots": "bots",
-          "items": "éléments"
-        }
       }
     },
     "recoverServer": {

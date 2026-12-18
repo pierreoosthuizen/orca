@@ -3369,17 +3369,6 @@
           "performance": "效能",
           "startup": "啟動"
         }
-      },
-      "slackQuestionCards": {
-        "title": "Bots 的 Slack 提問卡片",
-        "description": "當項目需要你回答時，bots 會在 Slack 中以卡片提問。",
-        "kw": {
-          "slack": "slack",
-          "question": "問題",
-          "cards": "卡片",
-          "bots": "機器人",
-          "items": "項目"
-        }
       }
     },
     "recoverServer": {
