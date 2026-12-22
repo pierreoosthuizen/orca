@@ -6,6 +6,7 @@ import { useAppStore } from '../../../../store/index'
 import { Label } from '../../../ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'
 import {
+  getAgentCacheTimerDisplaySearchEntry,
   getAgentCacheTimerDurationSearchEntry,
   getAgentCacheTimerSearchEntries
 } from './agent-cache-timer-search'
@@ -123,7 +124,7 @@ export function AgentCacheTimerSection({
             'auto.components.settings.AgentCacheTimerSection.a96e1abf23',
             'Show the cache time left on the agent row, coloured by how much remains.'
           )}
-          keywords={['cache', 'timer', 'display', 'colour', 'color', 'count down', 'expired']}
+          keywords={getAgentCacheTimerDisplaySearchEntry().keywords}
           className="flex items-center justify-between gap-4 py-3 pl-7"
         >
           <div className="min-w-0 flex-1 space-y-0.5">

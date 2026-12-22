@@ -1,6 +1,6 @@
 import { InboxHolderMark } from '@/components/peer-inbox/InboxHolderMark'
 import { getStructuredAgentSessionTabsByPaneKey } from '@/components/native-chat/session/status/structured-agent-session-tabs'
-import { useAppStore } from '@/store'
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import { useInboxHolderPeers } from '@/runtime/peer-inbox/peer-inbox-holders-store'
 
 const SESSION_ID_SEPARATOR = '|'
@@ -12,8 +12,8 @@ export function WorktreeCardInboxHolderBadge({
   worktreeId: string
 }): React.JSX.Element | null {
   // Primitive selector: a card re-renders only when its own chat list changes.
-  const sessionIds = useAppStore((s) =>
-    [...getStructuredAgentSessionTabsByPaneKey(s.unifiedTabsByWorktree[worktreeId]).values()]
+  const sessionIds = useAppStoreEntry('unifiedTabsByWorktree', worktreeId, (tabs) =>
+    [...getStructuredAgentSessionTabsByPaneKey(tabs).values()]
       .map((tab) => tab.entityId)
       .join(SESSION_ID_SEPARATOR)
   )

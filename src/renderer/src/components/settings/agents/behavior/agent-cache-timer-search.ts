@@ -56,3 +56,37 @@ export const getAgentCacheTimerDurationSearchEntry = createLocalizedCatalog(
     ]
   })
 )
+
+export const getAgentCacheTimerDisplaySearchEntry = createLocalizedCatalog(
+  (): SettingsSearchEntry => ({
+    title: translate(
+      'auto.components.settings.AgentCacheTimerSection.c40b59edb9',
+      'Sidebar display'
+    ),
+    description: translate(
+      'auto.components.settings.AgentCacheTimerSection.a96e1abf23',
+      'Show the cache time left on the agent row, coloured by how much remains.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('auto.components.settings.general.search.b2601a778c', 'cache'),
+      ...translateSearchKeyword('auto.components.settings.general.search.939b80f5fd', 'timer'),
+      ...translateSearchKeyword(
+        'auto.components.settings.agents.behavior.agent.cache.timer.search.22b69d6e17',
+        'display'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.agents.behavior.agent.cache.timer.search.6f18048a3d',
+        'colour'
+      ),
+      ...translateSearchKeyword('auto.components.settings.terminal.search.674b7c8436', 'color'),
+      ...translateSearchKeyword(
+        'auto.components.settings.agents.behavior.agent.cache.timer.search.9663908811',
+        'count down'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.agents.behavior.agent.cache.timer.search.d66c51c91c',
+        'expired'
+      )
+    ]
+  })
+)
