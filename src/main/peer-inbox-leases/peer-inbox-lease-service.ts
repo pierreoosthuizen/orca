@@ -11,7 +11,9 @@ import {
   type PeerInboxLease
 } from './parse-lease'
 
-const POLL_MS = 3000
+// A killed holder leaves its lease file and no event, so its process is checked while a mark shows.
+const LIVENESS_MS = 3000
+const MAX_IDLE_MS = 30_000
 const WATCH_DEBOUNCE_MS = 200
 const LEASE_SUFFIX = '.owner.json'
 
@@ -75,6 +77,7 @@ class PeerInboxLeaseService {
   private readonly listeners = new Set<Listener>()
   private holders: PeerInboxHolder[] = []
   private timer: NodeJS.Timeout | null = null
+  private idleMs = LIVENESS_MS
   private debounce: NodeJS.Timeout | null = null
   private watcher: FSWatcher | null = null
   private refreshing = false
@@ -101,14 +104,12 @@ class PeerInboxLeaseService {
       this.listeners.forEach((listener) => listener(this.holders))
       return
     }
-    this.timer = setInterval(() => void this.refresh(), POLL_MS)
-    this.timer.unref()
     void this.refresh(true)
   }
 
   private stop(): void {
     if (this.timer) {
-      clearInterval(this.timer)
+      clearTimeout(this.timer)
     }
     if (this.debounce) {
       clearTimeout(this.debounce)
@@ -117,10 +118,26 @@ class PeerInboxLeaseService {
     this.timer = null
     this.debounce = null
     this.watcher = null
+    this.idleMs = LIVENESS_MS
     this.holders = []
   }
 
-  // Why: the watch dies with its directory and cannot start before it exists, so every poll re-arms it.
+  // With no holder to check, only a missed or unwatched file is left to find: back off.
+  private scheduleNext(): void {
+    if (this.timer) {
+      clearTimeout(this.timer)
+      this.timer = null
+    }
+    if (this.listeners.size === 0) {
+      return
+    }
+    const delay = this.holders.length > 0 ? LIVENESS_MS : this.idleMs
+    this.idleMs = this.holders.length > 0 ? LIVENESS_MS : Math.min(this.idleMs * 2, MAX_IDLE_MS)
+    this.timer = setTimeout(() => void this.refresh(), delay)
+    this.timer.unref()
+  }
+
+  // Why: the watch dies with its directory and cannot start before it exists, so every refresh re-arms it.
   private armWatcher(): void {
     if (this.watcher) {
       return
@@ -172,6 +189,8 @@ class PeerInboxLeaseService {
       if (this.again) {
         this.again = false
         void this.refresh()
+      } else {
+        this.scheduleNext()
       }
     }
   }
