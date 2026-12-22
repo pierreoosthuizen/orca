@@ -45,3 +45,10 @@
 | localization catalog verify scripts                                                                     | pass                     |
 
 No app launch: the Enter and double-click behaviour still needs the tester's rendered run.
+
+## Independent test and review (2026-12-22)
+
+- Test (fresh Opus session, real app in a hidden window with a stub Claude): FAIL on `bc5e0030b4a` for a held Enter on Ignore sending the unsent draft; PASS on `bccbb82adbe`.
+- Code review (fresh Opus session): changes needed on `bc5e0030b4a`; approved at `bccbb82adbe`.
+- Left as is: a card id containing a space is told to Claude on every message; a second window with no chat open can show an ignored card until its next update.
+- Not checked in the app: a failed upload, a chat whose agent is not Claude, sends blocked, two windows, remote hosts, Windows and Linux.
