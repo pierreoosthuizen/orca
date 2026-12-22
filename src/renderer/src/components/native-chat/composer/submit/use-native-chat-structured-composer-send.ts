@@ -1,11 +1,10 @@
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import {
-  readNativeChatReplyTarget,
   nativeChatReplyCustody,
   restoreNativeChatReplyTarget,
   settleNativeChatReplySend
 } from '../reply/native-chat-reply-target'
-import { withNativeChatReplyContext } from '../reply/native-chat-reply-quote'
+import { nativeChatComposerMessageText } from './native-chat-composer-message-text'
 import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-state'
 import {
   hasNativeChatStagedFiles,
@@ -13,7 +12,6 @@ import {
   captureNativeChatStagedInput
 } from '../../drafts/native-chat-draft-attachment-staging'
 import { mayHoldAgentReferences } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
-import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
 import {
   promptHasInteractionModeSkill,
   promptSkillRefs
@@ -150,21 +148,23 @@ export function useNativeChatStructuredComposerSend({
       if (interactionPrefix) {
         text = parseAgentSessionInteractionCommand(agent, text)?.prompt ?? interactionPrefix.prompt
       }
-      // A reply is part of the message, quoted once here. Only a listed command (the chat's own or
-      // the agent's, such as /review) and a picked mode skill go without it, keeping it for the next
-      // message: words that merely start like one, such as a path or $HOME, are a message.
-      const reply =
-        !hostCommand && !pickedModeSkill && classifySend(text) !== 'command'
-          ? readNativeChatReplyTarget(draftScopeKey)
-          : null
-      if (reply) {
-        const body = structuredTransport.addressReply?.(text, reply.groupBotId) ?? { text }
-        if ('error' in body) {
-          structuredTransport.onError(body.error)
-          return false
-        }
-        text = withNativeChatReplyContext(body.text, reply, formatAgentTypeLabel(agent))
+      // A reply is part of the message, quoted once here, and so are the closed lines owed. Only a
+      // listed command (the chat's own or the agent's, such as /review) and a picked mode skill go
+      // without them, keeping them for the next message: words that merely start like one, such as a
+      // path or $HOME, are a message.
+      const message = nativeChatComposerMessageText({
+        agent,
+        draftScopeKey,
+        text,
+        isMessage: !hostCommand && !pickedModeSkill && classifySend(text) !== 'command',
+        transport: structuredTransport
+      })
+      if ('error' in message) {
+        structuredTransport.onError(message.error)
+        return false
       }
+      text = message.text
+      const { reply } = message
       const submission = captureNativeChatComposerSubmission(draftScopeKey)
       let consumed = false
       let replyTakenAt: number | undefined

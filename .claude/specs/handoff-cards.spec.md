@@ -30,10 +30,10 @@ The work is split:
 - [ ] AC-5: With the setting on (AC-14), a closed ` ```handoff ` fence in a main assistant reply in a structured chat renders as a card in place of the code block. The card shows: the id, title, what is needed, why, steps with checkboxes, option buttons, Review rows, Link rows, Run rows with Copy, Send, and ✕. A `close:`-only block renders as one muted line, "Handoff <id> closed". For each card, only its newest block is interactive. An older block for the same card renders as a muted pointer line, "Handoff <id> · updated below".
 - [ ] AC-6: While the fence is still streaming, the block renders as today's code block, with no buttons. The card appears when the fence closes.
 - [ ] AC-7: The same fence anywhere else renders as a plain code block, with no card. That covers user messages, system rows, subagent sheets, agent-to-agent mail (`NativeChatAgentMessageCard`), bot items, approval cards and reasoning. It also covers any reply when the setting is off.
-- [ ] AC-8: Card actions follow the mod's rules, as a pure state machine `cardAction(card, click)` in the shared module:
+- [ ] AC-8: Card actions follow the mod's rules, as a pure state machine `cardAction(card, click)` in the shared module: (Changed by `pod-handoff-ignore.spec.md`: Ignore replaces the ✕ and the `close` click, and the band has it too.)
   - Ticking a step or picking an option changes only local state and sends nothing, except on a choice-only card (options, no steps), where a pick sends at once.
   - `sendable` (`register.tsx:619`) decides whether Send shows. The label reads "Send and close" when `isFinished` (`:614`) holds.
-  - Send emits `report(card, isFinished ? 'done' : 'progress')`. ✕ emits `report(card, 'closed')` at once and marks the card done.
+  - Send emits `report(card, isFinished ? 'done' : 'progress')`. ✕ emits `report(card, 'closed')` at once and marks the card done. (Changed by `pod-handoff-ignore.spec.md`: Ignore replaces the ✕ and the `close` click, and the band has it too.)
 - [ ] AC-9: Sends never interrupt Claude. A card send always queues behind a running turn, whatever the follow-up setting is. Once a send returns `queued` or `true`, that card's buttons are disabled until the report shows in the transcript, so a second Send is impossible.
 - [ ] AC-10: A card's sent state survives an app restart because it is derived from the transcript (AC-4). Unsent ticks are in memory only and are lost on restart, by design.
 - [ ] AC-11: Open never runs a program. A Review path goes through the ported `openHow` rules (`register.tsx:449-457`, with its `DOCUMENT`, `TEXT` and `BUNDLE` lists):
@@ -42,7 +42,7 @@ The work is split:
   - Relative paths resolve against the chat's working directory. Open or Show appears only when the existing file-link existence check finds the path, locally or on the remote host.
   - Link rows open only `http(s)` URLs, through the chat's web-link routing.
 - [ ] AC-12: Copy on a Run row copies `forShell(command, os)` (`register.tsx:498`). The command is wrapped in `( … )` when it holds `cd`, `export` and the like, except where `os` is Windows, where it is copied as written. `os` is the platform of the host the chat runs on.
-- [ ] AC-13: The band.
+- [ ] AC-13: The band. (Changed by `pod-handoff-ignore.spec.md`: Ignore replaces the ✕ and the `close` click, and the band has it too.)
   - A "Waiting on you" band shows directly above the composer of a structured chat whenever one or more cards in the loaded transcript are open. It reads "Waiting on you: N handoff(s) · <oldest open title, truncated to one line>" and has a Show button that scrolls to that card's interactive block.
   - The band hides while a structured question card stands in for the composer, and when no card is open.
   - It keeps the composer neighbours' order, edges and gaps at 320, 390 and 720 px in both themes.

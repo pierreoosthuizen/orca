@@ -33,6 +33,7 @@ import {
   subscribe,
   type ReplayInput
 } from './handoff-cards-store'
+import { useHandoffIgnores, type HandoffQueuedMessage } from './use-handoff-ignores'
 
 const revisionOf = (replay: HandoffReplay, cardId: string): string => {
   const at = replay.interactive.get(cardId)
@@ -61,6 +62,9 @@ function replayInput(message: NativeChatMessage): ReplayInput {
     ...(message.from ? { from: true } : {}),
     ...(message.asker ? { asker: true } : {}),
     ...(message.command ? { command: true } : {}),
+    ...(message.unsent || message.uploadFailed || message.stoppedBeforeStart || message.awaitsRetry
+      ? { undelivered: true }
+      : {}),
     ...(harness ? { harnessTo: harness.toAgent, harnessFrom: harness.fromAgent } : {})
   }
   inputs.set(message, input)
@@ -92,20 +96,30 @@ export function useHandoffCards({
   isWorking,
   fileLinkContext,
   messageListRef,
-  rootRef
+  rootRef,
+  historyShown,
+  focusComposer
 }: {
   enabled: boolean
   sessionId: string
   messages: readonly NativeChatMessage[]
   /** The chat's queued messages; a report that leaves them undelivered is no longer pending. */
-  queued: readonly { text: string }[]
+  queued: readonly HandoffQueuedMessage[]
   agent: AgentType
   transport: NativeChatStructuredComposerTransport
   isWorking: boolean
   fileLinkContext: NativeChatFileLinkContext | null
   messageListRef: React.RefObject<NativeChatMessageListHandle | null>
   rootRef: React.RefObject<HTMLElement | null>
-}): { value: HandoffCardsValue | null; open: HandoffCard[]; reveal: (cardId: string) => void } {
+  historyShown: boolean
+  focusComposer: () => void
+}): {
+  value: HandoffCardsValue | null
+  open: HandoffCard[]
+  reveal: (cardId: string) => void
+  ignore: (cardId: string) => void
+  closeLines: () => string[] | null
+} {
   const rows = useMemo(
     () => (enabled ? messages.map(replayInput).filter(canChangeCards) : null),
     [enabled, messages]
@@ -237,6 +251,13 @@ export function useHandoffCards({
   })
 
   const replay = replayed?.replay
+  const { hidden, ignore, closeLines } = useHandoffIgnores({
+    sessionId,
+    replay,
+    queued,
+    silent: historyShown || agent !== 'claude',
+    focusComposer
+  })
   const value = useMemo((): HandoffCardsValue | null => {
     if (!replay) {
       return null
@@ -252,12 +273,17 @@ export function useHandoffCards({
       },
       pending: (cardId) => state.pending.has(cardId),
       act,
+      hidden,
+      ignore,
       hold,
       fileLinkContext
     }
-  }, [replay, cards, act, hold, fileLinkContext])
+  }, [replay, cards, act, hidden, ignore, hold, fileLinkContext])
 
-  const open = useMemo(() => replay?.cards.filter((c) => c.status === 'open') ?? [], [replay])
+  const open = useMemo(
+    () => replay?.cards.filter((c) => c.status === 'open' && !hidden(c.id)) ?? [],
+    [replay, hidden]
+  )
 
   const reveal = useLatestHandler((cardId: string) => {
     const at = replayed?.replay.interactive.get(cardId)
@@ -283,5 +309,5 @@ export function useHandoffCards({
     requestAnimationFrame(() => requestAnimationFrame(() => void scrollToCard()))
   })
 
-  return { value, open, reveal }
+  return { value, open, reveal, ignore, closeLines }
 }

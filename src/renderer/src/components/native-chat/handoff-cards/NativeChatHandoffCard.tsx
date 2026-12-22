@@ -1,5 +1,4 @@
 import { useId } from 'react'
-import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
@@ -19,6 +18,7 @@ import {
 } from '../NativeChatCardFrame'
 import { NativeChatCopyButton } from '../messages/actions/NativeChatCopyButton'
 import type { HandoffSendHold } from './handoff-cards-context'
+import { NativeChatHandoffIgnoreButton } from './NativeChatHandoffIgnoreButton'
 
 /** What a Review row's button does; null when the path was not found or cannot be acted on here. */
 export type HandoffReviewTarget = { action: 'open' | 'text' | 'show'; run: () => void }
@@ -31,6 +31,7 @@ export type NativeChatHandoffCardProps = {
   hold?: HandoffSendHold | null
   windowsHost?: boolean
   onAct: (click: HandoffCardClick) => void
+  onIgnore: () => void
   reviewTarget: (path: string) => HandoffReviewTarget | null
   onOpenLink: (url: string, event: React.MouseEvent<HTMLElement>) => void
 }
@@ -65,6 +66,7 @@ export function NativeChatHandoffCard({
   hold = null,
   windowsHost = false,
   onAct,
+  onIgnore,
   reviewTarget,
   onOpenLink
 }: NativeChatHandoffCardProps): React.JSX.Element {
@@ -92,19 +94,7 @@ export function NativeChatHandoffCard({
       {t('components.native-chat.handoff.done', 'Done')}
     </NativeChatCardStatus>
   ) : null
-  const close = locked ? null : (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-xs"
-      disabled={!canSend}
-      aria-label={t('components.native-chat.handoff.closeCard', 'Close card')}
-      title={holdText ?? t('components.native-chat.handoff.closeCard', 'Close card')}
-      onClick={() => onAct({ kind: 'close' })}
-    >
-      <X />
-    </Button>
-  )
+  const ignore = locked ? null : <NativeChatHandoffIgnoreButton onIgnore={onIgnore} />
   const hint =
     holdText && !locked ? (
       <span className="min-w-0 flex-1 text-xs text-muted-foreground">{holdText}</span>
@@ -145,7 +135,7 @@ export function NativeChatHandoffCard({
           </>
         }
         status={status}
-        trailing={close}
+        trailing={ignore}
         title={card.title}
         label={card.title}
         footer={footer}

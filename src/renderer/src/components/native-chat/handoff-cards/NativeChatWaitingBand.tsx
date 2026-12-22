@@ -2,16 +2,20 @@ import { useLayoutEffect, useRef } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { invalidateNativeChatDockFit } from '../pane/dock/native-chat-dock-fit'
+import { NativeChatHandoffIgnoreButton } from './NativeChatHandoffIgnoreButton'
 
 /** "Waiting on you" above the composer while handoff cards are open; folds with the queue when short of room. */
 export function NativeChatWaitingBand({
   count,
   oldestTitle,
-  onShow
+  onShow,
+  onIgnore
 }: {
   count: number
   oldestTitle: string
   onShow: () => void
+  /** Absent while the named card has a report out. */
+  onIgnore?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const regionRef = useRef<HTMLDivElement>(null)
@@ -54,6 +58,9 @@ export function NativeChatWaitingBand({
             <Button type="button" variant="ghost" size="xs" onClick={onShow} className="shrink-0">
               {t('components.native-chat.handoff.bandShow', 'Show')}
             </Button>
+            {onIgnore ? (
+              <NativeChatHandoffIgnoreButton onIgnore={onIgnore} className="shrink-0" />
+            ) : null}
           </div>
         </div>
       ) : null}

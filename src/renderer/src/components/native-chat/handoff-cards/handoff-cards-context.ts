@@ -17,6 +17,9 @@ export type HandoffCardsValue = {
   /** A report for this card is out and has not shown in the transcript yet. */
   pending: (cardId: string) => boolean
   act: (cardId: string, click: HandoffCardClick) => void
+  /** The person ignored or closed it: nothing of it is drawn. */
+  hidden: (cardId: string) => boolean
+  ignore: (cardId: string) => void
   /** Why sends are held right now; null when a card can send. */
   hold: HandoffSendHold | null
   fileLinkContext: NativeChatFileLinkContext | null

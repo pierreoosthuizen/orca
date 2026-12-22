@@ -48,6 +48,7 @@ function Card(props: {
       <NativeChatHandoffCard
         {...props}
         onAct={noop}
+        onIgnore={noop}
         reviewTarget={reviewTarget}
         onOpenLink={noop}
       />
@@ -216,6 +217,8 @@ function InTranscript(): React.JSX.Element {
     cardFor: (id) => replay.cards.find((c) => c.id === id),
     pending: () => false,
     act: noop,
+    hidden: () => false,
+    ignore: noop,
     hold: null,
     fileLinkContext: null
   }

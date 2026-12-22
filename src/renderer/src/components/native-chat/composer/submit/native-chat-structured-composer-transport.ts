@@ -24,6 +24,8 @@ export type NativeChatStructuredComposerTransport = {
   capturePresentation: CaptureStructuredAgentSessionPresentation
   /** A group addresses a quoted reply before the composer adds its quote. */
   addressReply?: (text: string, botId?: string) => { text: string } | { error: string }
+  /** The handoff closed lines a message ends with; null leaves its text as written. */
+  handoffCloseLines?: () => string[] | null
   conversationCommands?: readonly AgentSessionConversationCommand[]
   compactInstructions?: boolean
   send: (

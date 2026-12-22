@@ -64,6 +64,7 @@ import { NativeChatWorkerChipHost } from './tools/tasks/dock/worker-chip-slot'
 import { NativeChatStructuredTranscript } from './NativeChatStructuredTranscript'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useHandoffCards } from './handoff-cards/use-handoff-cards'
+import { useHandoffComposerTransport } from './handoff-cards/use-handoff-composer-transport'
 import { NativeChatWaitingBand } from './handoff-cards/NativeChatWaitingBand'
 
 export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
@@ -212,8 +213,12 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     isWorking: controller.isWorking,
     fileLinkContext,
     messageListRef: submits.messageListRef,
-    rootRef: surface.rootRef
+    rootRef: surface.rootRef,
+    historyShown: session.returnToLive !== undefined,
+    focusComposer
   })
+  const composerTransport = useHandoffComposerTransport(transport, handoff.closeLines)
+  const oldestHandoff = handoff.open[0]
   const continuation = useNativeChatInterruptedContinuation({
     ...controller,
     target: props.target,
@@ -361,8 +366,13 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
               {handoffCardsOn ? (
                 <NativeChatWaitingBand
                   count={composerShown ? handoff.open.length : 0}
-                  oldestTitle={handoff.open[0]?.title ?? ''}
-                  onShow={() => handoff.open[0] && handoff.reveal(handoff.open[0].id)}
+                  oldestTitle={oldestHandoff?.title ?? ''}
+                  onShow={() => oldestHandoff && handoff.reveal(oldestHandoff.id)}
+                  onIgnore={
+                    oldestHandoff && !handoff.value?.pending(oldestHandoff.id)
+                      ? () => handoff.ignore(oldestHandoff.id)
+                      : undefined
+                  }
                 />
               ) : null}
               <NativeChatStructuredDockFooter
@@ -376,7 +386,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 setupFailedInCard={viewState.kind === 'ready' && bot.setupFailed}
                 composerStopControls={bot.stopControls.composer}
                 steerHead={bot.stopControls.stopping ? undefined : submits.queuedMessages.steerHead}
-                transport={transport}
+                transport={composerTransport}
                 notices={notices}
                 messages={session.messages}
               />
