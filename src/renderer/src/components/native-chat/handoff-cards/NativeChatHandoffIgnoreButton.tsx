@@ -24,7 +24,7 @@ export function NativeChatHandoffIgnoreButton({
       onKeyDown={(event) => {
         if (event.key === 'Enter') {
           event.preventDefault()
-          armed.current ||= !event.repeat
+          armed.current = armed.current || !event.repeat
         }
       }}
       onKeyUp={(event) => {

@@ -24,12 +24,30 @@ const ASKED = row('a1', 'assistant', '```handoff\nid: a\ntitle: Alpha\nstep: s1\
 
 type Queued = Parameters<typeof useHandoffCards>[0]['queued']
 
+const NONE_QUEUED: Queued = []
+const TRANSPORT: NativeChatStructuredComposerTransport = {
+  capturePresentation: () => () => true,
+  send: vi.fn(() => true),
+  dispatchCommand: vi.fn(),
+  optionsSurface: {
+    getSnapshot: () => [],
+    setOption: vi.fn(),
+    invokeAction: vi.fn(),
+    subscribe: () => () => {}
+  },
+  optionSnapshot: [],
+  onError: vi.fn(),
+  runtime: 'local',
+  sessionId: 's1',
+  runtimeEnvironmentId: null
+}
+
 const owedAfterIgnore = (sent: NativeChatMessage[], queued: Queued): string[] | null => {
   const base = {
     enabled: true,
     sessionId: 's1',
     agent: 'claude' as const,
-    transport: {} as NativeChatStructuredComposerTransport,
+    transport: TRANSPORT,
     isWorking: false,
     fileLinkContext: null,
     messageListRef: { current: null },
@@ -38,7 +56,7 @@ const owedAfterIgnore = (sent: NativeChatMessage[], queued: Queued): string[] | 
     focusComposer: vi.fn()
   }
   const { result, rerender } = renderHook(useHandoffCards, {
-    initialProps: { ...base, messages: [ASKED], queued: [] as Queued }
+    initialProps: { ...base, messages: [ASKED], queued: NONE_QUEUED }
   })
   act(() => result.current.ignore('a'))
   rerender({ ...base, messages: [ASKED, ...sent], queued })
