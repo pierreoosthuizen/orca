@@ -3,7 +3,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import { useTranslate } from '@/i18n/use-translate'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
 import { SettingsRow } from '../form-controls/SettingsFormControls'
-import { useAppStore } from '../../../store/index'
+import { useAppStoreKey } from '../../../store/use-app-store-keys'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -23,7 +23,7 @@ export function NativeChatContextIndicatorSetting({
   const t = useTranslate()
   const labelId = useId()
   const entry = getChatContextIndicatorSearchEntry()
-  const query = useAppStore((state) => state.settingsSearchQuery)
+  const query = useAppStoreKey('settingsSearchQuery')
   if (!forceVisible && !matchesSettingsSearch(query, [entry])) {
     return null
   }

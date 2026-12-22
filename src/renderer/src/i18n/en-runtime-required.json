@@ -2056,175 +2056,6 @@
         "files_other": "{{count}} files"
       }
     },
-    "slack": {
-      "approve": {
-        "copied": "Copied",
-        "copyFailed": "Couldn’t copy the link. Copy it from the field instead.",
-        "linkLabel": "Slack approval link",
-        "note": "Works once. Sign in to Slack as yourself there; Orca Cloud passes the approval back to {{host}}.",
-        "noteHere": "Works once. Sign in to Slack as yourself there.",
-        "noteUntil": "Works once, until {{time}}. Sign in to Slack as yourself there; Orca Cloud passes the approval back to {{host}}.",
-        "noteUntilHere": "Works once, until {{time}}. Sign in to Slack as yourself there."
-      },
-      "connection": {
-        "add": "Add to Slack",
-        "appSettings": "Slack app settings",
-        "finish": "Finish setup",
-        "installedBy": "installed by {{installer}}",
-        "none": "Not in Slack yet.",
-        "removeConfirm": "Remove",
-        "removeNote": "Removing stops new work from Slack. It does not delete the app in Slack.",
-        "unfinished": "Slack setup did not finish.",
-        "update": "Update in Slack",
-        "updatePermissions": "Update Slack permissions…",
-        "waiting": "Waiting for the install in Slack."
-      },
-      "errors": {
-        "grantExpired": "Slack no longer accepts this workspace’s token. Generate a new one and paste it.",
-        "handOffExpired": "That hand-off expired or was already used. Try again.",
-        "notAToken": "That is not a configuration refresh token. It starts with xoxe-.",
-        "notInstalled": "Add this bot to Slack first.",
-        "rateLimited": "Too many tries. Wait a minute, then try again.",
-        "signedOut": "Sign in to Orca Cloud to connect Slack.",
-        "slackRefused": "Slack refused to set up the app.",
-        "slackRefusedReason": "Slack refused to set up the app: {{reason}}",
-        "slackUnavailable": "Slack did not answer. Try again.",
-        "unknownBot": "Orca Cloud has not seen this bot yet. Try again in a minute.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
-        "wrongWorkspace": "This bot’s Slack app is in another workspace. Remove it from Slack first."
-      },
-      "handOff": {
-        "anotherWay": "Set up another way",
-        "confirm": "Orca on this computer creates the Slack app with {{email}}’s token. {{host}} gets only this bot’s app.",
-        "confirmMac": "Orca on this Mac creates the Slack app with {{email}}’s token. {{host}} gets only this bot’s app.",
-        "firstQuestion": "Your {{device}} is already signed in to Slack. Use that sign-in?",
-        "firstQuestionHere": "This computer is already signed in to Slack. Use that sign-in?",
-        "offer": "This computer is signed in to Orca as {{email}}, which already has a token for {{workspace}}.",
-        "offerMac": "This Mac is signed in to Orca as {{email}}, which already has a token for {{workspace}}.",
-        "question": "Use your {{device}}’s Slack sign-in instead?",
-        "questionHere": "Use this computer’s Slack sign-in instead?",
-        "use": "Use it →",
-        "useDevice": "Use {{device}}’s sign-in",
-        "useHere": "Use this computer’s sign-in"
-      },
-      "howToAsk": "Mention <code>@{{name}}</code> in a channel, or send it a direct message.",
-      "mentionLine": "Mention <code>@{{name}}</code> in a channel or DM.",
-      "postAs": {
-        "app": "APP",
-        "approve": "Approve in Slack",
-        "cancel": "Cancel",
-        "caption": "In this bot’s Slack threads",
-        "line": "When you reply to a Slack thread from Orca, it posts as <picker>{{name}}</picker>",
-        "orcaUser": "Orca user",
-        "sample": "Ship it after that",
-        "thisComputer": "This computer",
-        "viaOrca": "{{name}} (via Orca)",
-        "waiting": "Switching to {{name}} needs approval in Slack.",
-        "waitingOn": "Switching to {{name}} needs {{installer}} to approve in Slack."
-      },
-      "problem": {
-        "details": "Details",
-        "expired": "Slack sign-in didn’t finish.",
-        "expiredNext": "The Slack link expired before anyone approved the connection.",
-        "offline": "Orca can’t reach {{host}}.",
-        "offlineNext": "Check that Orca is running on {{host}}, then reconnect. Orca will check Slack again once {{host}} is back.",
-        "otherUser": "A different Slack account approved the connection.",
-        "otherUserNext": "Someone signed in to another Slack account approved the Slack link, so {{bot}} can’t act as you. Get a new link and approve it while signed in to your own Slack account.",
-        "reconnect": "Reconnect",
-        "reconnectFailed": "Orca still can’t reach {{host}}.",
-        "reconnecting": "Waiting for {{host}} to reconnect…",
-        "reconnectingNext": "Orca will check Slack again once {{host}} is back.",
-        "replaceToken": "Replace token",
-        "tokenRejected": "Slack rejected this workspace’s token.",
-        "tokenRejectedNext": "This happens after the Slack app was removed or the token was revoked. Replace the token to set up {{bot}} again."
-      },
-      "reconnect": {
-        "about": "About Slack tokens",
-        "continue": "Continue",
-        "expiredOnTitle": "Slack sign-in expired on {{host}}",
-        "expiredTitle": "Slack token expired",
-        "kept": "Orca Cloud keeps the new token encrypted so your next bots here can reuse it.",
-        "mine": "This computer’s token expired. Paste a new one.",
-        "mineMac": "This Mac’s token expired. Paste a new one.",
-        "neededTitle": "Slack needs a token for this workspace",
-        "paste": "Paste a new token to reconnect.",
-        "pasteNeeded": "Paste a token to continue.",
-        "signInAgain": "Sign in again",
-        "submit": "Reconnect",
-        "why": "Slack stopped accepting this workspace’s saved token.",
-        "whyHost": "Each computer keeps its own Slack token. Slack stopped accepting the one {{host}} uses.",
-        "whyMine": "Each computer keeps its own Slack token. Slack stopped accepting the one {{email}} uses.",
-        "whyNeeded": "Orca has no working Slack token for this workspace."
-      },
-      "setup": {
-        "again": "Set up again",
-        "another": "Connect another workspace",
-        "approve": "Approve in Slack",
-        "approveAsYourself": "Approve in Slack as yourself. Approving in another browser?",
-        "cancel": "Cancel",
-        "checking": "Checking Slack…",
-        "close": "Close",
-        "connect": "Connect Slack",
-        "connectAnother": "Connect another Slack workspace",
-        "continue": "Continue setup",
-        "copyLink": "Copy link",
-        "create": "Create Slack app",
-        "done": "Done",
-        "installAgain": "Install again",
-        "isIn": "{{name}} is in Slack",
-        "linkCopied": "Link copied",
-        "linkOnce": "(works once).",
-        "linkUntil": "(works once, until {{time}}).",
-        "newLink": "Get a new link",
-        "openInSlack": "Message it in Slack",
-        "pick": "Choose a Slack workspace.",
-        "prepare": "Continue to set up this bot’s Slack app, then approve it in Slack.",
-        "preview": {
-          "ask": "<mention/> summarize this thread",
-          "label": "Mention @{{name}} in Slack to ask it.",
-          "now": "now",
-          "reply": "On it.",
-          "you": "You"
-        },
-        "ready": "Your Slack app is ready. Approve it in Slack to finish.",
-        "retry": "Try again",
-        "settingUp": "Setting up your Slack app…",
-        "tryIt": "Try it in any channel or DM",
-        "uncertain": "Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.",
-        "uncertainChecked": "I checked Slack: there is no such app, or I deleted it",
-        "waiting": "Waiting for Slack…",
-        "waitingAdmin": "If your workspace needs an admin to approve new apps, {{name}} joins once they do. If they decline, Install again reuses the same app.",
-        "waitingDetail": "Finish in Slack. If your workspace needs an admin to approve new apps, {{name}} joins once they do. If they decline, Install again reuses the same app."
-      },
-      "setupTitle": "Set up Slack",
-      "token": {
-        "accessPasted": "That is the Access Token. Copy the Refresh Token, the one next to it.",
-        "copyFailed": "Couldn’t copy {{url}}",
-        "copyRefresh": "Copy the Refresh Token",
-        "generate": "Generate a token for this workspace",
-        "kept": "Orca Cloud keeps this token encrypted so your next bots in this workspace can reuse it.",
-        "label": "Configuration refresh token",
-        "linkCopied": "Slack app settings link copied",
-        "open": "Get config token",
-        "openSettings": "Open Slack app settings",
-        "step1": "In Slack app settings, find “Your App Configuration Tokens” and choose Generate Token.",
-        "step2": "Select the workspace for your bot.",
-        "step3": "Copy the Refresh Token and paste it below."
-      },
-      "workspaces": {
-        "description": "For Slack, Orca Cloud keeps one encrypted token per workspace to create each bot’s app.",
-        "descriptionFor": "Orca Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.",
-        "forget": "Forget",
-        "forgotten": "Forgotten. Bots already there stay in Slack; new bots there need a new token.",
-        "installedBy": "{{bot}}, installed by @{{user}}",
-        "otherTeam": "That token is for another workspace. Orca keeps it for that workspace.",
-        "reconnect": "Reconnect",
-        "reconnectFor": "Workspace {{teamId}}",
-        "reconnectTitle": "Reconnect Slack workspace",
-        "reconnected": "Slack workspace reconnected.",
-        "title": "Slack workspaces"
-      }
-    },
     "upNext": {
       "newSuggestions": "{{count}} new suggestions · click to see",
       "newSuggestions_one": "{{count}} new suggestion · click to see",
@@ -2253,9 +2084,6 @@
       }
     },
     "whoCanAsk": {
-      "needsSlack": "Add {{name}} to Slack first to pick people from your workspace.",
-      "noMatchDetail": "Members, guests and people from other organizations in {{workspace}}’s Slack can be added. Anyone else gets a private note to ask you.",
-      "outsiders": "Everyone else in {{workspace}} gets a private note to ask you.",
       "removeAllPrompt_one": "Remove all {{count}}?",
       "removeAllPrompt_other": "Remove all {{count}}?"
     },
@@ -2916,8 +2744,7 @@
       },
       "handoff": {
         "bandCount_one": "Waiting on you: {{count}} handoff",
-        "bandCount_other": "Waiting on you: {{count}} handoffs",
-        "settingSearchHandoff": "handoff"
+        "bandCount_other": "Waiting on you: {{count}} handoffs"
       },
       "lookAround": {
         "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
@@ -3060,11 +2887,8 @@
         "shortDm": "Slack DM",
         "shortThread": "Slack thread",
         "someonesDm": "Also posts to a DM with {{bot}}",
-        "switch": "Post this chat to Slack",
         "theirDm": "Also posts to {{name}}'s DM with {{bot}}",
-        "thread": "Also posts to the Slack thread",
-        "tooltipOff": "Your messages stay in Orca",
-        "tooltipOn": "Your messages and {{bot}}'s replies also post to this Slack thread"
+        "thread": "Also posts to the Slack thread"
       },
       "state": {
         "empty": {
@@ -3816,15 +3640,9 @@
         "tidyUp": "Tidy-up · Undo puts back all of its MEMORY.md changes",
         "undo": "Undo"
       },
-      "noSlackWorkspaces": "No Slack workspaces yet",
       "skills": {
         "count_one": "{{count}} skill",
         "count_other": "{{count}} skills"
-      },
-      "slackStatus": {
-        "notInstalled": "Not installed",
-        "unknown": "Can’t check",
-        "waiting": "Waiting for install"
       },
       "tidyUp": {
         "alsoTidied_one": "Also tidied {{count}} line",
