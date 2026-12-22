@@ -58,3 +58,12 @@ Every change must consider these areas:
 ## Git / GitHub
 
 If changing code around `git`, `gh`, source-control, or review behavior read [`docs/agents-md-refs/git-workflow.md`](./docs/agents-md-refs/git-workflow.md).
+
+# Fork Rules
+
+This is a customised fork of stablyai/orca; `main` carries the fork's changes on top of upstream.
+
+- Never push to `upstream`. Merge upstream into `main`, never rebase: `main` is published.
+- Start new work on a feature branch. Commit, merge into `main`, push or open a PR only when the fork owner asks.
+- Never commit `CLAUDE.md` or `peer-identity.json`; they are local only.
+- Slack stays removed (`c2bce2814b7`, `41cd9baeaac`). On an upstream merge, keep Slack files deleted, drop new code that mounts or opens Slack setup, and keep the composer's Slack mirror switch (`NativeChatSlackMirrorItem`) out. Keep the shared CLI helpers under `src/cli/slack/`; bot-reply and Google use them.
