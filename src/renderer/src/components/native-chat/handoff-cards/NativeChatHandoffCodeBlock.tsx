@@ -38,7 +38,7 @@ export function NativeChatHandoffCodeBlock(props: CodeBlockProps): React.JSX.Ele
   )
 }
 
-function HandoffFence(props: CodeBlockProps): React.JSX.Element {
+function HandoffFence(props: CodeBlockProps): React.JSX.Element | null {
   const cards = useContext(HandoffCardsContext)
   const { rowKey, growing } = useContext(NativeChatMarkdownCodeBlockContext)
   const closed = !growing || props.fenceClosed === true
@@ -50,7 +50,11 @@ function HandoffFence(props: CodeBlockProps): React.JSX.Element {
     return <NativeChatCodeBlock {...props} />
   }
   if (role.role === 'closed') {
-    return <NativeChatHandoffClosedLine cardId={role.cardId} />
+    const shown = role.cardIds.filter((id) => !cards.hidden(id))
+    return shown.length > 0 ? <NativeChatHandoffClosedLine cardId={shown.join(', ')} /> : null
+  }
+  if (cards.hidden(role.cardId)) {
+    return null
   }
   if (role.role === 'pointer') {
     return <NativeChatHandoffPointerLine cardId={role.cardId} />
@@ -84,6 +88,7 @@ function InteractiveCard({
       hold={cards.hold}
       windowsHost={windowsHost}
       onAct={(click) => cards.act(card.id, click)}
+      onIgnore={() => cards.ignore(card.id)}
       reviewTarget={reviewTarget}
       onOpenLink={onOpenLink}
     />

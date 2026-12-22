@@ -25488,7 +25488,7 @@
       "handoff": {
         "sending": "Sending",
         "done": "Done",
-        "closeCard": "Close card",
+        "ignore": "Ignore",
         "sendAndClose": "Send and close",
         "send": "Send",
         "heading": "Handoff",

@@ -235,6 +235,20 @@ describe('replying to a message from a structured chat', () => {
     expect(readNativeChatReplyTarget(scope)?.id).toBe('reply-1')
   })
 
+  it('commands go without close lines', async () => {
+    const line = 'Handoff a (Alpha): the person closed this card.'
+    const { transport, send } = fixture(true)
+    transport.handoffCloseLines = () => [line]
+    await act(async () => {
+      await send('carry on')
+      await send('/ship it')
+    })
+    expect(vi.mocked(transport.send).mock.calls.map((call) => call[0])).toEqual([
+      `carry on\n\n${line}`,
+      '/ship it'
+    ])
+  })
+
   it('sends an agent’s own command as typed and leaves the reply for the next message', async () => {
     setNativeChatReplyTarget(scope, target)
     const { transport, send } = fixture(true)

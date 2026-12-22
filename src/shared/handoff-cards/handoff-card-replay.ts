@@ -1,7 +1,9 @@
 import { HANDOFF_FENCE, isCloseOnly, parseBlock, type HandoffCard } from './handoff-card-parse'
 import { applyBlock, foldReports } from './handoff-card-model'
 
-export type HandoffBlockRole = { cardId: string; role: 'interactive' | 'pointer' | 'closed' }
+export type HandoffBlockRole =
+  | { cardId: string; role: 'interactive' | 'pointer' }
+  | { cardId: string; role: 'closed'; cardIds: string[] }
 
 /** One transcript row as the replay reads it; `text` is what the row renders as markdown. */
 export type HandoffReplayMessage = {
@@ -13,6 +15,8 @@ export type HandoffReplayMessage = {
   from?: boolean
   asker?: boolean
   command?: boolean
+  /** A person row that never reached the agent. */
+  undelivered?: boolean
   /** A harness-switched divider: the agent the chat switched to. */
   harnessTo?: string
 }
@@ -23,6 +27,10 @@ export type HandoffReplay = {
   cards: HandoffCard[]
   /** Where each card's newest block sits. */
   interactive: ReadonlyMap<string, HandoffBlockAt>
+  /** Cards whose last close was the person's closed line. */
+  dismissed: ReadonlySet<string>
+  /** The body of the last block that opened or rewrote each card. */
+  appliedBody: ReadonlyMap<string, string>
   roleAt: (messageId: string, startLine: number) => HandoffBlockRole | undefined
   /** By start line, else by the fence's body within the message. */
   roleOf: (
@@ -54,8 +62,15 @@ export function replayCards(
   let next = 1
   let seen: string[] = []
   let bodyCard = new Map<string, string>()
+  const dismissed = new Set<string>()
+  const appliedBody = new Map<string, string>()
   let active = options.claude ?? true
-  type Placed = HandoffBlockAt & { body: string; cardId: string; closed: boolean }
+  type Placed = HandoffBlockAt & {
+    body: string
+    cardId: string
+    /** The cards a close-only block names. */
+    closes?: string[]
+  }
   let placed: Placed[] = []
   for (const message of messages) {
     if (message.harnessTo !== undefined) {
@@ -64,6 +79,8 @@ export function replayCards(
       seen = []
       bodyCard = new Map()
       placed = []
+      dismissed.clear()
+      appliedBody.clear()
       active = message.harnessTo === 'claude'
       continue
     }
@@ -72,7 +89,15 @@ export function replayCards(
     }
     if (message.role === 'user') {
       if (!message.from && !message.asker && !message.command) {
-        cards = foldReports(cards, message.text).cards
+        const folded = foldReports(cards, message.text, { skipClosed: message.undelivered })
+        cards = folded.cards
+        for (const cardId of folded.changed) {
+          if (folded.closed.includes(cardId)) {
+            dismissed.add(cardId)
+          } else {
+            dismissed.delete(cardId)
+          }
+        }
       }
       continue
     }
@@ -90,7 +115,12 @@ export function replayCards(
       if (done.has(fence.body)) {
         const cardId = bodyCard.get(fence.body)
         if (cardId !== undefined) {
-          placed.push({ ...at, cardId, closed: isCloseOnly(parseBlock(fence.body)) })
+          const repeated = parseBlock(fence.body)
+          placed.push({
+            ...at,
+            cardId,
+            ...(isCloseOnly(repeated) ? { closes: repeated.close } : {})
+          })
         }
         continue
       }
@@ -100,7 +130,7 @@ export function replayCards(
         cards = applyBlock(cards, block, next, 0, '').cards
         const cardId = block.close.join(', ')
         bodyCard.set(fence.body, cardId)
-        placed.push({ ...at, cardId, closed: true })
+        placed.push({ ...at, cardId, closes: block.close })
         continue
       }
       const step = applyBlock(cards, block, next, 0, '')
@@ -108,14 +138,16 @@ export function replayCards(
       next = step.next
       if (step.cardId !== undefined) {
         bodyCard.set(fence.body, step.cardId)
-        placed.push({ ...at, cardId: step.cardId, closed: false })
+        appliedBody.set(step.cardId, fence.body)
+        dismissed.delete(step.cardId)
+        placed.push({ ...at, cardId: step.cardId })
       }
     }
     seen = [...seen, ...fresh].slice(-SEEN_CAP)
   }
   const interactive = new Map<string, HandoffBlockAt>()
   for (const p of placed) {
-    if (!p.closed) {
+    if (!p.closes) {
       interactive.set(p.cardId, { messageId: p.messageId, startLine: p.startLine })
     }
   }
@@ -123,14 +155,15 @@ export function replayCards(
   const bodies = new Map<string, HandoffBlockRole>()
   for (const p of placed) {
     const newest = interactive.get(p.cardId)
-    const role: HandoffBlockRole = {
-      cardId: p.cardId,
-      role: p.closed
-        ? 'closed'
-        : newest?.messageId === p.messageId && newest.startLine === p.startLine
-          ? 'interactive'
-          : 'pointer'
-    }
+    const role: HandoffBlockRole = p.closes
+      ? { cardId: p.cardId, role: 'closed', cardIds: p.closes }
+      : {
+          cardId: p.cardId,
+          role:
+            newest?.messageId === p.messageId && newest.startLine === p.startLine
+              ? 'interactive'
+              : 'pointer'
+        }
     roles.set(`${p.messageId}\n${p.startLine}`, role)
     const bodyKey = `${p.messageId}\n${p.body}`
     if (!bodies.has(bodyKey)) {
@@ -142,6 +175,8 @@ export function replayCards(
   return {
     cards,
     interactive,
+    dismissed,
+    appliedBody,
     roleAt,
     roleOf: (messageId, startLine, body) =>
       (startLine === undefined ? undefined : roleAt(messageId, startLine)) ??

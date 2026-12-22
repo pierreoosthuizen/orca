@@ -7,11 +7,14 @@ import { invalidateNativeChatDockFit } from '../pane/dock/native-chat-dock-fit'
 export function NativeChatWaitingBand({
   count,
   oldestTitle,
-  onShow
+  onShow,
+  onIgnore
 }: {
   count: number
   oldestTitle: string
   onShow: () => void
+  /** Absent while the named card has a report out. */
+  onIgnore?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const regionRef = useRef<HTMLDivElement>(null)
@@ -54,6 +57,19 @@ export function NativeChatWaitingBand({
             <Button type="button" variant="ghost" size="xs" onClick={onShow} className="shrink-0">
               {t('components.native-chat.handoff.bandShow', 'Show')}
             </Button>
+            {onIgnore ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                // The next handoff slides under the pointer and there is no undo.
+                onClick={(event) => event.detail <= 1 && onIgnore()}
+                onKeyDown={(event) => event.repeat && event.preventDefault()}
+                className="shrink-0"
+              >
+                {t('components.native-chat.handoff.ignore', 'Ignore')}
+              </Button>
+            ) : null}
           </div>
         </div>
       ) : null}

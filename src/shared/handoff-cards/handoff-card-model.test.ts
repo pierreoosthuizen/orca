@@ -367,7 +367,8 @@ describe('handoff card model', () => {
     it('AC-4 unknown cards, steps, options and non-report heads change nothing', () => {
       expect(fold('Handoff other (X): marked done.\n- [x] Open both (draft) images')).toEqual({
         cards: [hero],
-        changed: []
+        changed: [],
+        closed: []
       })
       const out = fold(
         'Handoff pick-hero (Pick the hero): progress so far.\n- [x] Not a step\nDecision: Maybe'
@@ -411,7 +412,11 @@ describe('handoff card model', () => {
     expect(replay.roleAt('a1', 5)).toEqual({ cardId: 'h1', role: 'pointer' })
     expect(replay.roleAt('a2', 2)).toEqual({ cardId: 'h1', role: 'pointer' })
     expect(replay.roleAt('a2', 8)).toEqual({ cardId: 'brief', role: 'interactive' })
-    expect(replay.roleAt('a3', 1)).toEqual({ cardId: 'brief', role: 'closed' })
+    expect(replay.roleAt('a3', 1)).toEqual({
+      cardId: 'brief',
+      role: 'closed',
+      cardIds: ['brief']
+    })
     expect(replay.roleAt('a4', 2)).toEqual({ cardId: 'h1', role: 'interactive' })
     expect(replay.roleAt('a4', 1)).toBeUndefined()
     expect(replay.interactive.get('h1')).toEqual({ messageId: 'a4', startLine: 2 })
@@ -489,14 +494,6 @@ describe('handoff card model', () => {
       expect(cardAction(bare, { kind: 'send' }).send).toBe(
         'Handoff h1 (Sign in to the dashboard.): marked done.'
       )
-    })
-
-    it('AC-8 close sends closed at once and marks the card done', () => {
-      const out = cardAction(cardAction(thumbs, { kind: 'tick', index: 1 }).card, { kind: 'close' })
-      expect(out.send).toBe(
-        'Handoff h1 (Pick the 002 thumbnail): the person closed this card.\n- [ ] Open both thumbnails\n- [x] Check them at phone size\nDecision: not made yet (Lantern / Server rack / Neither).'
-      )
-      expect(out.card).toMatchObject({ status: 'done', isDirty: false })
     })
   })
 

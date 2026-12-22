@@ -236,6 +236,7 @@ function scene(
                       count={2}
                       oldestTitle="Pick the hero image for the launch page"
                       onShow={() => {}}
+                      onIgnore={() => {}}
                     />
                   ) : undefined
                 }

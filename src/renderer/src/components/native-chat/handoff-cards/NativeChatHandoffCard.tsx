@@ -1,5 +1,4 @@
 import { useId } from 'react'
-import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
@@ -31,6 +30,7 @@ export type NativeChatHandoffCardProps = {
   hold?: HandoffSendHold | null
   windowsHost?: boolean
   onAct: (click: HandoffCardClick) => void
+  onIgnore: () => void
   reviewTarget: (path: string) => HandoffReviewTarget | null
   onOpenLink: (url: string, event: React.MouseEvent<HTMLElement>) => void
 }
@@ -65,6 +65,7 @@ export function NativeChatHandoffCard({
   hold = null,
   windowsHost = false,
   onAct,
+  onIgnore,
   reviewTarget,
   onOpenLink
 }: NativeChatHandoffCardProps): React.JSX.Element {
@@ -92,17 +93,9 @@ export function NativeChatHandoffCard({
       {t('components.native-chat.handoff.done', 'Done')}
     </NativeChatCardStatus>
   ) : null
-  const close = locked ? null : (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-xs"
-      disabled={!canSend}
-      aria-label={t('components.native-chat.handoff.closeCard', 'Close card')}
-      title={holdText ?? t('components.native-chat.handoff.closeCard', 'Close card')}
-      onClick={() => onAct({ kind: 'close' })}
-    >
-      <X />
+  const ignore = locked ? null : (
+    <Button type="button" variant="ghost" size="xs" onClick={onIgnore}>
+      {t('components.native-chat.handoff.ignore', 'Ignore')}
     </Button>
   )
   const hint =
@@ -145,7 +138,7 @@ export function NativeChatHandoffCard({
           </>
         }
         status={status}
-        trailing={close}
+        trailing={ignore}
         title={card.title}
         label={card.title}
         footer={footer}

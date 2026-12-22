@@ -104,13 +104,18 @@ export function apply(
   return { cards, next: counter, added }
 }
 
+const CLOSED_HOW = 'the person closed this card.'
+
+export const closedLine = (card: Pick<HandoffCard, 'id' | 'title'>): string =>
+  `Handoff ${card.id} (${card.title}): ${CLOSED_HOW}`
+
 /** What Claude is told about a card: its ticks and its pick. Protocol text, never translated. */
 export function report(card: HandoffCard, how: HandoffReportHow): string {
   const head =
     how === 'done'
       ? `Handoff ${card.id} (${card.title}): marked done.`
       : how === 'closed'
-        ? `Handoff ${card.id} (${card.title}): the person closed this card.`
+        ? closedLine(card)
         : how === 'open'
           ? `Handoff ${card.id} (${card.title}) is still open.`
           : `Handoff ${card.id} (${card.title}): progress so far.`
@@ -146,13 +151,18 @@ export function report(card: HandoffCard, how: HandoffReportHow): string {
 const REPORT_HEAD =
   /^Handoff (\S+) \(.*\): (marked done\.|the person closed this card\.|progress so far\.)$/
 
+export const isClosedLine = (line: string): boolean =>
+  line.trim().match(REPORT_HEAD)?.[2] === CLOSED_HOW
+
 /** Applies the reports in one person message: ticks, pick and open/done status. */
 export function foldReports(
   list: HandoffCard[],
-  text: string
-): { cards: HandoffCard[]; changed: string[] } {
+  text: string,
+  options: { skipClosed?: boolean } = {}
+): { cards: HandoffCard[]; changed: string[]; closed: string[] } {
   let cards = list
   const changed: string[] = []
+  const closed = new Set<string>()
   let current: HandoffCard | undefined
   const put = (card: HandoffCard): void => {
     current = card
@@ -164,8 +174,13 @@ export function foldReports(
     if (head !== null) {
       const card = cards.find((c) => c.id === head[1])
       current = undefined
-      if (card === undefined) {
+      if (card === undefined || (options.skipClosed && head[2] === CLOSED_HOW)) {
         continue
+      }
+      if (head[2] === CLOSED_HOW) {
+        closed.add(card.id)
+      } else {
+        closed.delete(card.id)
       }
       put({ ...card, status: head[2] === 'progress so far.' ? 'open' : 'done', isDirty: false })
       if (!changed.includes(card.id)) {
@@ -201,7 +216,7 @@ export function foldReports(
     }
   }
 
-  return { cards, changed }
+  return { cards, changed, closed: [...closed] }
 }
 
 /** Everything on the card is ticked and any choice made, so sending it finishes the card. */
@@ -224,7 +239,6 @@ export type HandoffCardClick =
   | { kind: 'tick'; index: number }
   | { kind: 'pick'; option: string }
   | { kind: 'send' }
-  | { kind: 'close' }
 
 /** The mod's click rules as a pure step: the next card, and the report to send if any. */
 export function cardAction(
@@ -250,12 +264,6 @@ export function cardAction(
     }
     return {
       card: { ...card, isDirty: true, pick: card.pick === click.option ? null : click.option }
-    }
-  }
-  if (click.kind === 'close') {
-    return {
-      card: { ...card, status: 'done', isDirty: false },
-      send: report(card, 'closed')
     }
   }
   if (!sendable(card)) {
