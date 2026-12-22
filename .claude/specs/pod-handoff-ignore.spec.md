@@ -23,7 +23,7 @@ Pierre's decisions:
 - [ ] AC-5: An ignored card stays hidden after the line is delivered, after an app restart, when the message that carried the line comes back, and when Claude closes the card itself before being told. Once the line is in the transcript, the transcript alone keeps the card hidden.
 - [ ] AC-6: If Claude writes a new version of an ignored card (same id, different block), the new version appears as an open card and counts on the band. Repeating the ignored block word for word does not bring it back. One exception: a message already holding the line that goes out later without passing through the message box (from the queue, or by Send on a queued card or Retry on a failed message) closes whatever version is current then.
 - [ ] AC-7: Ticks and picks not yet sent on an ignored card are dropped; the line carries no steps or decision.
-- [ ] AC-8: The second click of a double-click, or a held Enter key, on the band's Ignore does not ignore the next handoff.
+- [ ] AC-8: The second click of a double-click, or a held Enter key, on Ignore (card or band) does not ignore a second handoff or send the draft in the message box. Enter acts on release.
 - [ ] AC-9: When Ignore removes the button that had focus, focus moves to the message box.
 - [ ] AC-10: Cards closed as done ("Send and close") still show as Done. Chats with the handoff cards setting off behave as today.
 
@@ -49,6 +49,10 @@ Paths under `src/renderer/src/components/native-chat/` unless they start with `s
 | `handoff-cards/NativeChatHandoffCodeBlock.tsx:41-91`                                           | Draw nothing for a hidden card in all three roles; a closed line for several cards lists those still shown; pass `onIgnore`.                                                                                                                    |
 | `handoff-cards/NativeChatHandoffCard.tsx:95-107`                                               | Ignore button in place of the X.                                                                                                                                                                                                                |
 | `handoff-cards/NativeChatWaitingBand.tsx:7-56`                                                 | Ignore button next to Show.                                                                                                                                                                                                                     |
+| `handoff-cards/NativeChatHandoffIgnoreButton.tsx`                                              | The one Ignore button for card and band: single click, Enter on release.                                                                                                                                                                        |
+| `shared/agent-session/view/structured-agent-session-echo-rows.ts`                              | Mark a failed upload's row `uploadFailed`.                                                                                                                                                                                                      |
+| `shared/agent-session/view/structured-agent-session-message-projection.ts`                     | The optimistic message type carries `uploadState`.                                                                                                                                                                                              |
+| `shared/native-chat/native-chat-types.ts`                                                      | `uploadFailed?: true`.                                                                                                                                                                                                                          |
 | `NativeChatStructuredSession.tsx:205-216, 361-379`                                             | Pass `historyShown` (`session.returnToLive !== undefined`) and `focusComposer`; wire the band's Ignore; give the footer's transport the close lines.                                                                                            |
 | `composer/submit/native-chat-structured-composer-transport.ts:23-94`                           | Optional `handoffCloseLines` next to `addressReply` (`:26`).                                                                                                                                                                                    |
 | `composer/submit/use-native-chat-structured-composer-send.ts:156-167`                          | Append the lines.                                                                                                                                                                                                                               |
@@ -73,9 +77,9 @@ The rule lives in one pure module, `handoff-card-ignore.ts`, which takes the rep
 
 **Replay.** `appliedBody` maps a card id to the body of the last block that opened or rewrote it. A close-only block does not change it, nor does a repeated body, which the existing `seen` check skips (`handoff-card-replay.ts:90-96`). Using the newest placed block instead would hide a rewritten card when Claude quotes the old block. `dismissed` gains an id when a person row's fold closes it with the `closed` status. It loses the id when a later block or a `progress so far.` report opens the card, or a `marked done.` report closes it. A harness switch clears both, as it clears the cards (`:61-69`).
 
-A person row that never reached Claude must not count as telling it. `replayInput` marks a row `undelivered` when the message has `unsent`, `stoppedBeforeStart` or `awaitsRetry` (`native-chat-types.ts:342-349`), and the replay skips closed lines in such rows. Other reports in them fold as today: skipping those too would reopen a card whose Send was rejected with the person's ticks already gone.
+A person row that never reached Claude must not count as telling it. `replayInput` marks a row `undelivered` when the message has `unsent`, `uploadFailed`, `stoppedBeforeStart` or `awaitsRetry` (`native-chat-types.ts:342-351`). `uploadFailed` is set by `structured-agent-session-echo-rows.ts` from the pending send's `uploadState`; `awaitsRetry` is left alone because other readers act on it, and the replay skips closed lines in such rows. Other reports in them fold as today: skipping those too would reopen a card whose Send was rejected with the person's ticks already gone.
 
-**Saved ignores.** `handoff-ignored-store.ts` follows `native-chat-recent-mentions.ts`: one localStorage key, `orca.nativeChat.ignoredHandoffs`, holding a list of `{ sessionId, cardId, body }`, newest first, capped at 100, with a `storage` listener for other windows and a memory fallback when storage is full or blocked. Unreadable entries are dropped. Entries are not deleted on delivery, because the message can still come back; the cap clears them. An ignore that falls off the cap before Claude was told brings its card back.
+**Saved ignores.** `handoff-ignored-store.ts` follows `native-chat-recent-mentions.ts`: one localStorage key, `orca.nativeChat.ignoredHandoffs`, holding a list of `{ sessionId, cardId, body }`, newest first, capped at 100, with a `storage` listener for other windows and a memory fallback when storage is full or blocked. Adding re-reads storage, since no listener runs while no chat is mounted. Unreadable entries are dropped. Entries are not deleted on delivery, because the message can still come back; the cap clears them. An ignore that falls off the cap before Claude was told brings its card back.
 
 **Ignore.** `ignore(cardId)` does nothing when the card is done, has a report out (`pending`) or is already hidden. Otherwise it saves the entry and deletes the card's overlay (AC-7). It never touches the transport, so `hold` does not apply.
 
@@ -83,11 +87,11 @@ A person row that never reached Claude must not count as telling it. `replayInpu
 
 The lines must come last: `foldReports` applies `- [x]` and `Decision:` lines after a report head to that card, so words after the line could tick its steps.
 
-While an older part of the history is shown (`session.returnToLive` is set), the loaded rows are that part alone, so no lines are added; they go with the next message sent from the live chat. Only the footer's composer gets the lines. The queued-message editor keeps the plain transport (`NativeChatStructuredSession.tsx:358`), so an edit never adds one. `closeLines` uses `useLatestHandler`, so the footer's transport is rebuilt only when the transport changes.
+`closeLines` returns null, leaving the text untouched, in a chat whose active agent is not Claude, and while an older part of the history is shown (`session.returnToLive` is set): the loaded rows are then that part alone, and the lines go with the next message sent from the live chat. Only the footer's composer gets the lines. The queued-message editor keeps the plain transport (`NativeChatStructuredSession.tsx:358`), so an edit never adds one. `closeLines` uses `useLatestHandler`, so the footer's transport is rebuilt only when the transport changes.
 
-**Band.** Ignore is a ghost `xs` button after Show and acts on `open[0]`. The next handoff slides under the pointer and there is no undo, so a click with `event.detail > 1` does nothing, and a key press with `event.repeat` is prevented (AC-8).
+**Band.** Ignore is a ghost `xs` button after Show and acts on `open[0]`. The card and the band share one button, `NativeChatHandoffIgnoreButton`. The next handoff slides into place and there is no undo, so a click with `event.detail > 1` does nothing. Enter acts on release, as Space does: keydown is prevented and arms the button, keyup acts if it is armed, and blur disarms it. A repeat never arms it (AC-8). Other keys pass through.
 
-**Focus.** After an ignore that removes the button, the hook calls `focusComposer`, which the session passes in. When the band stays, its button keeps focus.
+**Focus.** After an ignore that removes the button, the hook calls `focusComposer`, which the session passes in. When the band stays, its button keeps focus. Since Enter acts on release, no key repeat reaches the message box.
 
 **Accepted behaviour.**
 
@@ -113,9 +117,10 @@ Dependencies (Q9): none new; no deprecated APIs.
 - `handoff-card-ignore.ts`: `handoffIgnoreView(replay, ignores, waitingTexts)` returns `{ hidden(cardId), owed: string[] }`; `withHandoffCloseLines(text, owed)` returns the text to send.
 - `HandoffCardClick`: loses `{ kind: 'close' }`.
 - `HandoffCardsValue`: adds `hidden(cardId): boolean` and `ignore(cardId): void`.
-- `useHandoffCards` result: adds `ignore` and `closeLines(): string[]`.
+- `useHandoffCards` result: adds `ignore` and `closeLines(): string[] | null`.
 - `NativeChatHandoffCard`: adds `onIgnore(): void`. `NativeChatWaitingBand`: adds `onIgnore?(): void`; absent hides the button.
-- `NativeChatStructuredComposerTransport`: adds optional `handoffCloseLines?(): string[]`.
+- `NativeChatStructuredComposerTransport`: adds optional `handoffCloseLines?(): string[] | null`.
+- `NativeChatMessage` and `StructuredAgentSessionOptimisticMessage`: add optional `uploadFailed?: true` and `uploadState?: 'uploading' | 'failed'`.
 - Report text (Contract B of `handoff-cards.spec.md`): wording unchanged. New: the closed line may follow other text in a person's message.
 - localStorage key `orca.nativeChat.ignoredHandoffs`, as in §4.
 

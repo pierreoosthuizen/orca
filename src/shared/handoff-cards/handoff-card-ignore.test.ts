@@ -37,8 +37,6 @@ describe('hidden and owed through a message’s life', () => {
   it.each([
     ['ignored, nothing sent', [asked], IGNORE, [], 'open', true, [LINE]],
     ['in a waiting queued message', [asked], IGNORE, [`hi\n\n${LINE}`], 'open', true, []],
-    // A returned or paused message is left out of the waiting texts.
-    ['only in a returned or paused message', [asked], IGNORE, [], 'open', true, [LINE]],
     ['delivered', [asked, person('u1', `hi\n\n${LINE}`)], [], [], 'done', true, []],
     [
       'in a row that never landed',

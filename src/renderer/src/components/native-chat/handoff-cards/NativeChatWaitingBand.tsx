@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
 import { invalidateNativeChatDockFit } from '../pane/dock/native-chat-dock-fit'
+import { NativeChatHandoffIgnoreButton } from './NativeChatHandoffIgnoreButton'
 
 /** "Waiting on you" above the composer while handoff cards are open; folds with the queue when short of room. */
 export function NativeChatWaitingBand({
@@ -58,17 +59,7 @@ export function NativeChatWaitingBand({
               {t('components.native-chat.handoff.bandShow', 'Show')}
             </Button>
             {onIgnore ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                // The next handoff slides under the pointer and there is no undo.
-                onClick={(event) => event.detail <= 1 && onIgnore()}
-                onKeyDown={(event) => event.repeat && event.preventDefault()}
-                className="shrink-0"
-              >
-                {t('components.native-chat.handoff.ignore', 'Ignore')}
-              </Button>
+              <NativeChatHandoffIgnoreButton onIgnore={onIgnore} className="shrink-0" />
             ) : null}
           </div>
         </div>

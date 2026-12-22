@@ -345,6 +345,8 @@ export type NativeChatMessage = NativeChatJournalRowFields & {
   sentWhileStopping?: true
   /** Unrecorded client send awaiting explicit Retry; host holds nothing, so it cannot wait behind a turn. */
   awaitsRetry?: true
+  /** This client's send whose attachment upload failed, so it never reached the host. */
+  uploadFailed?: true
   /** Withdrawn sends have no rail tick because the host conversation outline excludes them. */
   stoppedBeforeStart?: true
   /** Structured journal ordering outranks timestamps; terminal transcripts omit it and worker reads strip it. */

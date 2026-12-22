@@ -18,6 +18,7 @@ import {
 } from '../NativeChatCardFrame'
 import { NativeChatCopyButton } from '../messages/actions/NativeChatCopyButton'
 import type { HandoffSendHold } from './handoff-cards-context'
+import { NativeChatHandoffIgnoreButton } from './NativeChatHandoffIgnoreButton'
 
 /** What a Review row's button does; null when the path was not found or cannot be acted on here. */
 export type HandoffReviewTarget = { action: 'open' | 'text' | 'show'; run: () => void }
@@ -93,11 +94,7 @@ export function NativeChatHandoffCard({
       {t('components.native-chat.handoff.done', 'Done')}
     </NativeChatCardStatus>
   ) : null
-  const ignore = locked ? null : (
-    <Button type="button" variant="ghost" size="xs" onClick={onIgnore}>
-      {t('components.native-chat.handoff.ignore', 'Ignore')}
-    </Button>
-  )
+  const ignore = locked ? null : <NativeChatHandoffIgnoreButton onIgnore={onIgnore} />
   const hint =
     holdText && !locked ? (
       <span className="min-w-0 flex-1 text-xs text-muted-foreground">{holdText}</span>

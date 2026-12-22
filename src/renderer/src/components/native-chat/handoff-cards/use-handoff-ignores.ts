@@ -13,14 +13,14 @@ export function useHandoffIgnores({
   sessionId,
   replay,
   queued,
-  historyShown,
+  silent,
   focusComposer
 }: {
   sessionId: string
   replay: HandoffReplay | undefined
   queued: readonly HandoffQueuedMessage[]
-  /** An older part of the history is loaded alone, so what is owed cannot be told. */
-  historyShown: boolean
+  /** Not a Claude chat, or older history is loaded alone and what is owed cannot be told. */
+  silent: boolean
   focusComposer: () => void
 }): {
   hidden: (cardId: string) => boolean
@@ -69,7 +69,7 @@ export function useHandoffIgnores({
     state.overlays.delete(cardId)
     changed(sessionId)
   })
-  const closeLines = useLatestHandler(() => (!view || historyShown ? null : view.owed))
+  const closeLines = useLatestHandler(() => (!view || silent ? null : view.owed))
 
   return { hidden, ignore, closeLines }
 }

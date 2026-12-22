@@ -22,4 +22,25 @@ describe('survives a reload and bad data', () => {
     localStorage.setItem(KEY, JSON.stringify([null, { sessionId: 's1' }, entry]))
     expect((await load()).readIgnoredHandoffs()).toEqual([entry])
   })
+
+  it("keeps another window's ignore that it has not heard about", async () => {
+    const store = await load()
+    store.readIgnoredHandoffs()
+    const other = { ...entry, cardId: 'b' }
+    localStorage.setItem(KEY, JSON.stringify([other]))
+    store.addIgnoredHandoff(entry)
+    expect(store.readIgnoredHandoffs()).toEqual([entry, other])
+  })
+
+  it('keeps ignores that storage could not take', async () => {
+    const store = await load()
+    const full = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('full')
+    })
+    const second = { ...entry, cardId: 'b' }
+    store.addIgnoredHandoff(entry)
+    store.addIgnoredHandoff(second)
+    expect(store.readIgnoredHandoffs()).toEqual([second, entry])
+    full.mockRestore()
+  })
 })

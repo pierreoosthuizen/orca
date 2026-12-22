@@ -8,6 +8,7 @@ const LIMIT = 100
 const EMPTY: readonly IgnoredHandoff[] = []
 
 let ignored: readonly IgnoredHandoff[] | null = null
+let unsaved = false
 const listeners = new Set<() => void>()
 
 function isEntry(value: unknown): value is IgnoredHandoff {
@@ -19,29 +20,37 @@ function isEntry(value: unknown): value is IgnoredHandoff {
   )
 }
 
-export function readIgnoredHandoffs(): readonly IgnoredHandoff[] {
-  if (ignored) {
-    return ignored
-  }
+function merged(entries: readonly IgnoredHandoff[]): readonly IgnoredHandoff[] {
+  const byKey = new Map(entries.map((e) => [JSON.stringify([e.sessionId, e.cardId, e.body]), e]))
+  return [...byKey.values()].slice(0, LIMIT)
+}
+
+/** Storage as it is now; what only this window holds is kept while storage cannot take it. */
+function latest(): readonly IgnoredHandoff[] {
+  const held = ignored ?? EMPTY
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
-    ignored = Array.isArray(saved) ? saved.filter(isEntry).slice(0, LIMIT) : EMPTY
+    const rows = Array.isArray(saved) ? saved.filter(isEntry) : []
+    return merged(unsaved ? [...held, ...rows] : rows)
   } catch {
-    ignored = EMPTY
+    return held
   }
-  return ignored
+}
+
+export function readIgnoredHandoffs(): readonly IgnoredHandoff[] {
+  return (ignored ??= latest())
 }
 
 export function addIgnoredHandoff(entry: IgnoredHandoff): void {
-  const others = readIgnoredHandoffs().filter(
-    (e) => e.sessionId !== entry.sessionId || e.cardId !== entry.cardId || e.body !== entry.body
-  )
-  const next = [entry, ...others].slice(0, LIMIT)
+  // Re-read: with no chat mounted, nothing has heard another window's writes.
+  const next = merged([entry, ...latest()])
   ignored = next
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    unsaved = false
   } catch {
     // Storage full or blocked: the ignore still holds until the app closes.
+    unsaved = true
   }
   for (const listener of listeners) {
     listener()
@@ -50,10 +59,10 @@ export function addIgnoredHandoff(entry: IgnoredHandoff): void {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
-  // Another window's ignore lands in storage; re-read so this window's next one keeps it.
+  // Another window's ignore lands in storage.
   const onStorage = (event: StorageEvent): void => {
     if (event.key === STORAGE_KEY) {
-      ignored = null
+      ignored = latest()
       listener()
     }
   }

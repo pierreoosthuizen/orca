@@ -52,6 +52,8 @@ export type StructuredAgentSessionOptimisticMessage = {
   sentWhileStopping?: true
   /** A steer the host holds until the running turn takes it in. */
   steers?: true
+  /** Attachments still going up, or given up on: the host does not have this message. */
+  uploadState?: 'uploading' | 'failed'
 }
 
 export function structuredAgentSessionCommandItemIds(

@@ -28,3 +28,20 @@
 
 - No app launch and no rendered run (AC-1, AC-2, AC-8, AC-9 are for the tester).
 - `pnpm check:changed` waits for the push.
+
+## Fix round (tester and review findings)
+
+- One `NativeChatHandoffIgnoreButton` for card and band: Enter acts on release, a second click does nothing, Tab and other keys pass.
+- A failed attachment upload marks its row `uploadFailed`, so it does not count as telling Claude. `awaitsRetry` is unchanged.
+- Adding an ignore re-reads storage and keeps what storage could not take.
+- `closeLines` is null outside Claude chats; `useHandoffIgnores` takes `silent` (not Claude, or older history) in place of `historyShown`.
+- Removed the duplicate row in `handoff-card-ignore.test.ts`; added upload rows and two store cases.
+
+| Check                                                                                                   | Result                   |
+| ------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `pnpm test` on both `handoff-cards/` folders and `shared/agent-session/view/structured-agent-session-*` | 17 files, 105 tests pass |
+| `pnpm test` on the two reply-send tests                                                                 | 2 files, 33 tests pass   |
+| `pnpm tc:web`, `pnpm tc:node`, `oxlint`, `oxfmt --check`                                                | pass                     |
+| localization catalog verify scripts                                                                     | pass                     |
+
+No app launch: the Enter and double-click behaviour still needs the tester's rendered run.

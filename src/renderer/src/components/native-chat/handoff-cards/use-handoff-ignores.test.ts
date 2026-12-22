@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import { useHandoffCards } from './use-handoff-cards'
+import { structuredAgentSessionEchoRows } from '../../../../../shared/agent-session/view/structured-agent-session-echo-rows'
 
 const LINE = 'Handoff a (Alpha): the person closed this card.'
 const row = (
@@ -48,19 +49,37 @@ const owedAfterIgnore = (sent: NativeChatMessage[], queued: Queued): string[] | 
 describe('what counts as telling Claude', () => {
   afterEach(cleanup)
 
+  const text = `hi\n\n${LINE}`
+  const sent = (flags: Partial<NativeChatMessage> = {}) => [row('u1', 'user', text, flags)]
+  const echoed = (uploadState: 'uploading' | 'failed') =>
+    structuredAgentSessionEchoRows(
+      [
+        {
+          clientMessageId: 'u1',
+          body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text }] },
+          queuedAt: 1,
+          phase: 'sending',
+          uploadState
+        }
+      ],
+      new Set(),
+      new Map()
+    )
+
   it.each([
     ['a queued message that will go out', [], [{ state: 'waiting', hold: 'turn' }], []],
     ['a paused one', [], [{ state: 'waiting', hold: 'paused' }], [LINE]],
     ['a returned one', [], [{ state: 'returned', hold: 'returned' }], [LINE]],
-    ['a sent row', [{}], [], []],
-    ['a rejected row', [{ unsent: true }], [], [LINE]],
-    ['a row stopped before it started', [{ stoppedBeforeStart: true }], [], [LINE]],
-    ['a row awaiting Retry', [{ awaitsRetry: true }], [], [LINE]]
-  ] as const)('%s', (_name, sent, queued, owed) => {
-    const text = `hi\n\n${LINE}`
+    ['a sent row', sent(), [], []],
+    ['a rejected row', sent({ unsent: true }), [], [LINE]],
+    ['a row stopped before it started', sent({ stoppedBeforeStart: true }), [], [LINE]],
+    ['a row awaiting Retry', sent({ awaitsRetry: true }), [], [LINE]],
+    ['a send still uploading', echoed('uploading'), [], []],
+    ['a send whose upload failed', echoed('failed'), [], [LINE]]
+  ] as const)('%s', (_name, rows, queued, owed) => {
     expect(
       owedAfterIgnore(
-        sent.map((flags) => row('u1', 'user', text, flags)),
+        [...rows],
         queued.map((message) => ({ ...message, text }))
       )
     ).toEqual(owed)

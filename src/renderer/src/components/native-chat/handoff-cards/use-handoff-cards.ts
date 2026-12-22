@@ -62,7 +62,7 @@ function replayInput(message: NativeChatMessage): ReplayInput {
     ...(message.from ? { from: true } : {}),
     ...(message.asker ? { asker: true } : {}),
     ...(message.command ? { command: true } : {}),
-    ...(message.unsent || message.stoppedBeforeStart || message.awaitsRetry
+    ...(message.unsent || message.uploadFailed || message.stoppedBeforeStart || message.awaitsRetry
       ? { undelivered: true }
       : {}),
     ...(harness ? { harnessTo: harness.toAgent, harnessFrom: harness.fromAgent } : {})
@@ -255,7 +255,7 @@ export function useHandoffCards({
     sessionId,
     replay,
     queued,
-    historyShown,
+    silent: historyShown || agent !== 'claude',
     focusComposer
   })
   const value = useMemo((): HandoffCardsValue | null => {
