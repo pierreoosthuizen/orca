@@ -12,11 +12,15 @@ let unsaved = false
 const listeners = new Set<() => void>()
 
 function isEntry(value: unknown): value is IgnoredHandoff {
-  const entry = value as Partial<IgnoredHandoff> | null
   return (
-    typeof entry?.sessionId === 'string' &&
-    typeof entry.cardId === 'string' &&
-    typeof entry.body === 'string'
+    typeof value === 'object' &&
+    value !== null &&
+    'sessionId' in value &&
+    typeof value.sessionId === 'string' &&
+    'cardId' in value &&
+    typeof value.cardId === 'string' &&
+    'body' in value &&
+    typeof value.body === 'string'
   )
 }
 
