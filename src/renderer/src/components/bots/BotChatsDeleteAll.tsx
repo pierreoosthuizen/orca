@@ -50,7 +50,9 @@ export function BotChatsDeleteAll({
     // Only what the prompt lists goes: a chat that starts while it is open stays.
     const listed = chats.map((chat) => ({
       id: chat.chatId,
-      text: chat.title || t('bots.chats.untitled', 'New chat')
+      text: [chat.title || t('bots.chats.untitled', 'New chat'), chat.person?.name]
+        .filter(Boolean)
+        .join(' · ')
     }))
     const prepared = await prepareOrcaChatDelete(bot.hostId)
     if (!prepared) {
@@ -71,16 +73,25 @@ export function BotChatsDeleteAll({
     }
     setDeleting(true)
     const kept: { id: string; text: string }[] = []
+    let failedBefore = false
     for (const [index, { id, text }] of listed.entries()) {
       try {
         const refusal = await prepared.run(id)
+        failedBefore = false
         if (refusal !== null) {
           kept.push({ id, text: `${text}: ${refusal}` })
         }
       } catch {
-        // The host stopped answering, so the rest would only time out one by one.
-        kept.push(...listed.slice(index))
-        break
+        // Two in a row: the host stopped answering, so the rest would only time out one by one.
+        if (failedBefore) {
+          kept.push(...listed.slice(index))
+          break
+        }
+        failedBefore = true
+        kept.push({
+          id,
+          text: `${text}: ${t('chats.delete.failed', "Couldn't delete the chat")}`
+        })
       }
     }
     setDeleting(false)
