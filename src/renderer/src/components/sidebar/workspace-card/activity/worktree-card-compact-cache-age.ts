@@ -21,18 +21,24 @@ const selectDisplay = (s: Settings) => s?.promptCacheTimerDisplay ?? 'chip'
 
 type Translate = (key: string, fallback: string, values?: Record<string, string>) => string
 
+/** Whether rows show the coloured cache age instead of the timer chip. */
+export function useCompactCacheColoured(): boolean {
+  const enabled = useAppStoreKey('settings', selectTimerEnabled)
+  const display = useAppStoreKey('settings', selectDisplay)
+  return enabled && display !== 'chip'
+}
+
 /** The coloured prompt-cache age that replaces a compact agent row's time when the timer is on. */
 export function useCompactCacheAge(
   agent: DashboardAgentRowData,
   now: number,
-  shortTime: string | null,
+  shortTime: string,
   t: Translate
 ) {
   const cacheTimerEnabled = useAppStoreKey('settings', selectTimerEnabled)
   const cacheTtlMs = useAppStoreKey('settings', selectTtlMs)
   const cacheDisplay = useAppStoreKey('settings', selectDisplay)
   const cacheDirection = cacheTimerEnabled && cacheDisplay !== 'chip' ? cacheDisplay : null
-  const coloured = cacheDirection !== null
   // Why: only a finished Claude main turn has a meaningful cache clock; other states fall back to stale history.
   const cacheDoneAt =
     cacheDirection &&
@@ -79,7 +85,6 @@ export function useCompactCacheAge(
         })
   const timestampText = cacheLabel ?? shortTime
   return {
-    coloured,
     timestampText,
     toneClass: cacheAge ? CACHE_AGE_TONE_CLASS[cacheAge.tone] : null,
     cacheTooltip

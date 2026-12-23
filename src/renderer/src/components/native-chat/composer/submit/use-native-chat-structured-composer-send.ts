@@ -156,7 +156,9 @@ export function useNativeChatStructuredComposerSend({
         agent,
         draftScopeKey,
         text,
-        isMessage: !hostCommand && !pickedModeSkill && classifySend(text) !== 'command',
+        command: hostCommand || classifySend(text) === 'command',
+        pickedModeSkill,
+        hasAttachments: attachments.length > 0,
         transport: structuredTransport
       })
       if ('error' in message) {
@@ -164,7 +166,6 @@ export function useNativeChatStructuredComposerSend({
         return false
       }
       text = message.text
-      const { reply } = message
       const submission = captureNativeChatComposerSubmission(draftScopeKey)
       let consumed = false
       let replyTakenAt: number | undefined
@@ -193,9 +194,9 @@ export function useNativeChatStructuredComposerSend({
           return
         }
         consumed = true
-        // Only the reply this send captured; a newer Reply picked meanwhile stays.
-        // Custody only if this send really took its reply; one picked meanwhile stays the user's.
-        if (settleNativeChatReplySend(draftScopeKey, reply?.id) && reply) {
+        // Only the message.reply this send captured; a newer Reply picked meanwhile stays.
+        // Custody only if this send really took its message.reply; one picked meanwhile stays the user's.
+        if (settleNativeChatReplySend(draftScopeKey, message.reply?.id) && message.reply) {
           replyTakenAt = nativeChatReplyCustody(draftScopeKey)
         }
         const left = nativeChatComposerDraftLeftAfterSend(
@@ -237,10 +238,10 @@ export function useNativeChatStructuredComposerSend({
           (!hostCommand || (current.text.trim() === '' && (current.images?.length ?? 0) === 0))
         )
       }
-      // A refusal after the pending hand-off restores the draft; the reply it carried comes back with it.
+      // A refusal after the pending hand-off restores the draft; the message.reply it carried comes back with it.
       const returnReply = () => {
-        if (reply && replyTakenAt !== undefined) {
-          restoreNativeChatReplyTarget(draftScopeKey, reply, replyTakenAt)
+        if (message.reply && replyTakenAt !== undefined) {
+          restoreNativeChatReplyTarget(draftScopeKey, message.reply, replyTakenAt)
         }
       }
       const targetSelection = structuredTransport.harnessSwitch?.targetSelection
@@ -261,8 +262,8 @@ export function useNativeChatStructuredComposerSend({
               stagedInput.prepare(input, structuredTransport, controls),
             onSettled: () => stagedInput.release()
           }),
-          // Read if the message comes back: only a reply this send took, still undecided since, returns.
-          ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {})
+          // Read if the message comes back: only a message.reply this send took, still undecided since, returns.
+          ...(message.reply ? { replyCustody: () => replyTakenAt ?? null } : {})
         },
         consume
       )

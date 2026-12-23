@@ -1,6 +1,4 @@
-import type { AgentJournalCursor } from '../journal/agent-session-journal-identity'
 import type {
-  AgentJournalMessageItem,
   AgentJournalRenderItem,
   AgentJournalSubmission
 } from '../journal/agent-session-journal-types'
@@ -30,6 +28,7 @@ import {
   clearedAutomationResultIds,
   withAutomationResultMarks
 } from '../../bots/bot-automation-result-marks'
+import type { StructuredAgentSessionOptimisticMessage } from './structured-agent-session-optimistic-message'
 import { structuredAgentSessionUnreadSteers } from './structured-agent-session-unread-steers'
 import { isActionableStructuredAgentSessionPrompt } from './structured-agent-session-live-turn'
 import {
@@ -37,24 +36,7 @@ import {
   isAgentSessionContextClear
 } from '../conversation-context/agent-session-context-clear'
 
-/** Client echo until host publication; an acknowledged read past recordedCursor supersedes it. */
-export type StructuredAgentSessionOptimisticMessage = {
-  clientMessageId: string
-  body: AgentJournalMessageItem
-  /** Null when this client did not make the send and nothing dates it. */
-  queuedAt: number | null
-  phase?: 'sending' | 'recorded' | 'unconfirmed'
-  recordedCursor?: AgentJournalCursor
-  /** In-memory placement captured at Send, independent of any acknowledgement. */
-  afterSequence?: number
-  options?: Readonly<Record<string, string>>
-  /** Sent while the chat read Stopping: drawn after the turn being stopped. */
-  sentWhileStopping?: true
-  /** A steer the host holds until the running turn takes it in. */
-  steers?: true
-  /** Attachments still going up, or given up on: the host does not have this message. */
-  uploadState?: 'uploading' | 'failed'
-}
+export type { StructuredAgentSessionOptimisticMessage }
 
 export function structuredAgentSessionCommandItemIds(
   items: readonly AgentJournalRenderItem[]
@@ -193,11 +175,14 @@ export function projectStructuredAgentSessionMessageRows(
   // Avoid placement work on every stream commit when no stopped sends exist.
   const placement =
     stoppedBeforeStart.size > 0 ? placeStoppedSends(items, submissions, stoppedBeforeStart) : null
-  const { shown: inPlace, resent } = structuredAgentSessionRejectedShownInPlace(
-    submissions,
-    structuredAgentSessionCommandItemIds(items),
-    items.filter((item) => isAgentSessionContextClear(item.body)).map((item) => item.sequence)
-  )
+  const { shown: inPlace, resent } =
+    rejected.size === 0 && stoppedBeforeStart.size === 0
+      ? { shown: new Set<string>(), resent: new Set<string>() }
+      : structuredAgentSessionRejectedShownInPlace(
+          submissions,
+          structuredAgentSessionCommandItemIds(items),
+          items.filter((item) => isAgentSessionContextClear(item.body)).map((item) => item.sequence)
+        )
   const replacedFailures = resent.size > 0 ? startFailureRowsAfter(items, resent) : resent
   const visibleItems: AgentJournalRenderItem[] = []
   const unsentItems: AgentJournalRenderItem[] = []
@@ -208,7 +193,9 @@ export function projectStructuredAgentSessionMessageRows(
       visibleItems.push(item)
     }
   }
-  const journalled = new Set(visibleItems.map((item) => item.itemId))
+  const journalled = new Set(
+    optimistic.length > 0 ? visibleItems.map((item) => item.itemId) : undefined
+  )
   const submissionsByItemId = new Map(
     submissions.map((submission) => [
       agentJournalSubmissionKey(submission.clientMessageId),
