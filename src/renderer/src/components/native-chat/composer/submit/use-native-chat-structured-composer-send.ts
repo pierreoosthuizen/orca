@@ -194,8 +194,8 @@ export function useNativeChatStructuredComposerSend({
           return
         }
         consumed = true
-        // Only the message.reply this send captured; a newer Reply picked meanwhile stays.
-        // Custody only if this send really took its message.reply; one picked meanwhile stays the user's.
+        // Only the reply this send captured; a newer Reply picked meanwhile stays.
+        // Custody only if this send really took its reply; one picked meanwhile stays the user's.
         if (settleNativeChatReplySend(draftScopeKey, message.reply?.id) && message.reply) {
           replyTakenAt = nativeChatReplyCustody(draftScopeKey)
         }
@@ -238,7 +238,7 @@ export function useNativeChatStructuredComposerSend({
           (!hostCommand || (current.text.trim() === '' && (current.images?.length ?? 0) === 0))
         )
       }
-      // A refusal after the pending hand-off restores the draft; the message.reply it carried comes back with it.
+      // A refusal after the pending hand-off restores the draft; the reply it carried comes back with it.
       const returnReply = () => {
         if (message.reply && replyTakenAt !== undefined) {
           restoreNativeChatReplyTarget(draftScopeKey, message.reply, replyTakenAt)
@@ -262,7 +262,7 @@ export function useNativeChatStructuredComposerSend({
               stagedInput.prepare(input, structuredTransport, controls),
             onSettled: () => stagedInput.release()
           }),
-          // Read if the message comes back: only a message.reply this send took, still undecided since, returns.
+          // Read if the message comes back: only a reply this send took, still undecided since, returns.
           ...(message.reply ? { replyCustody: () => replyTakenAt ?? null } : {})
         },
         consume
