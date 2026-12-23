@@ -173,7 +173,9 @@ export const clickedWhileConnecting = defineFixture({
         <SharedBotPendingPage />
       </div>
       <div className="w-[300px] bg-sidebar">
-        <BotChatsTab bot={sharedPlaceholderListed()} />
+        <ConfirmationDialogProvider>
+          <BotChatsTab bot={sharedPlaceholderListed()} />
+        </ConfirmationDialogProvider>
       </div>
     </div>
   )

@@ -41,10 +41,12 @@ import { useBotNeedsYouCount, useBotNow } from './use-bot-now'
 import { updateBotReporting } from './bot-update-reporting'
 import { useBotPictureSetting } from '../settings/bots/use-bot-picture-setting'
 import { BotChatsSkeleton } from './BotChatsSkeleton'
+import { BotChatsDeleteAll } from './BotChatsDeleteAll'
 import { BotChatsPersonFilter } from './BotChatsPersonFilter'
 import { botPersonPickName, useBotPeoplePick } from './BotPersonPickItems'
 import {
   botChatPickParam,
+  botChatsToDelete,
   botPersonPick,
   sameBotPersonPick,
   type BotChatPersonPick
@@ -107,6 +109,7 @@ export function BotChatsTab({
   const own = entries?.[0] !== undefined && sameBotPersonPick(pick, entries[0].pick)
   const pickName = entries && !own ? botPersonPickName(pick, entries) : null
   const chats = useMemo(() => orderChatsTab(tree.chats), [tree.chats])
+  const deletable = botChatsToDelete(chats, pick)
   // Its home's chats and runs, and each listed worker's own workspace.
   const stopWorkspaces = useMemo(
     () => [
@@ -206,8 +209,8 @@ export function BotChatsTab({
             <OfflineHeader bot={bot} />
           </div>
         ) : null}
-        <div className="shrink-0 px-2.5 pb-2">
-          <div ref={searchField} className="relative min-w-0">
+        <div className="flex shrink-0 items-center gap-1 px-2.5 pb-2">
+          <div ref={searchField} className="relative min-w-0 flex-1">
             <span className="pointer-events-none absolute top-1/2 left-2.5 flex size-3.5 -translate-y-1/2 text-muted-foreground">
               <Search
                 className={cn(
@@ -281,6 +284,7 @@ export function BotChatsTab({
               />
             ) : null}
           </div>
+          <BotChatsDeleteAll bot={bot} chats={deletable} disabled={offline || searching} />
         </div>
         <div
           ref={scroller}

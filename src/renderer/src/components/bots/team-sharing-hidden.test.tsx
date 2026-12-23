@@ -90,7 +90,9 @@ afterEach(() => {
 function mountChatsAndSharingRow() {
   return render(
     <TooltipProvider>
-      <BotChatsPanel />
+      <ConfirmationDialogProvider>
+        <BotChatsPanel />
+      </ConfirmationDialogProvider>
       <BotSharingGroup bot={bot} open={() => {}} />
     </TooltipProvider>
   )

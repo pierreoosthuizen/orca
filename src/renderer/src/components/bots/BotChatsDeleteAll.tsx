@@ -1,0 +1,123 @@
+// The Chats tab's "Delete all except Home": one confirmation that lists the chats, then one by one.
+import { useRef, useState } from 'react'
+import { Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Button } from '@/components/ui/button'
+import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { useTranslate } from '@/i18n/use-translate'
+import {
+  prepareOrcaChatDelete,
+  useOrcaChatDeleteHostReason
+} from '@/lib/agent-session/chat-deletion/orca-chat-delete'
+import type { Bot } from '../../../../shared/bot-types'
+import type { BotChatTreeChat } from '../../../../shared/bots/bot-chat-tree'
+
+function ChatTitles({ lines }: { lines: { id: string; text: string }[] }): React.JSX.Element {
+  return (
+    <ul className="scrollbar-sleek max-h-48 list-disc overflow-y-auto pl-5 text-sm text-muted-foreground">
+      {lines.map(({ id, text }) => (
+        <li key={id} className="[overflow-wrap:anywhere]">
+          {text}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function BotChatsDeleteAll({
+  bot,
+  chats,
+  disabled
+}: {
+  bot: Bot
+  /** The chats that go; the live Home is never among them. */
+  chats: readonly BotChatTreeChat[]
+  disabled: boolean
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  const confirm = useConfirmationDialog()
+  const hostReason = useOrcaChatDeleteHostReason(bot.hostId)
+  const [deleting, setDeleting] = useState(false)
+  const busy = useRef(false)
+  if (chats.length === 0 && !deleting) {
+    return null
+  }
+  const label = t('bots.chats.deleteAll', 'Delete all except Home')
+
+  const deleteAll = async (): Promise<void> => {
+    // Only what the prompt lists goes: a chat that starts while it is open stays.
+    const listed = chats.map((chat) => ({
+      id: chat.chatId,
+      text: chat.title || t('bots.chats.untitled', 'New chat')
+    }))
+    const prepared = await prepareOrcaChatDelete(bot.hostId)
+    if (!prepared) {
+      return
+    }
+    const confirmed = await confirm({
+      title: t('bots.chats.deleteAllTitle', 'Delete all chats except Home?'),
+      description: t(
+        'bots.chats.deleteAllDescription',
+        "Deletes the chats below and stops any that are running. This can't be undone."
+      ),
+      details: <ChatTitles lines={listed} />,
+      confirmLabel: t('chats.delete.action', 'Delete'),
+      confirmVariant: 'destructive'
+    })
+    if (!confirmed) {
+      return
+    }
+    setDeleting(true)
+    const kept: { id: string; text: string }[] = []
+    for (const [index, { id, text }] of listed.entries()) {
+      try {
+        const refusal = await prepared.run(id)
+        if (refusal !== null) {
+          kept.push({ id, text: `${text}: ${refusal}` })
+        }
+      } catch {
+        // The host stopped answering, so the rest would only time out one by one.
+        kept.push(...listed.slice(index))
+        break
+      }
+    }
+    setDeleting(false)
+    if (kept.length > 0) {
+      toast.error(t('bots.chats.deleteAllKept', "Some chats couldn't be deleted"), {
+        description: <ChatTitles lines={kept} />
+      })
+    }
+  }
+
+  const press = (): void => {
+    if (busy.current) {
+      return
+    }
+    busy.current = true
+    void deleteAll().finally(() => {
+      busy.current = false
+    })
+  }
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex shrink-0">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label={label}
+            disabled={disabled || deleting || hostReason !== null}
+            onClick={press}
+          >
+            {deleting ? <LoadingSpinner className="size-3.5" /> : <Trash2 className="size-3.5" />}
+          </Button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{hostReason ?? label}</TooltipContent>
+    </Tooltip>
+  )
+}

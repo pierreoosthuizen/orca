@@ -2,6 +2,7 @@
 import type { Bot } from '../bot-types'
 import type { BotItem } from './bot-items'
 import type { BotChatPerson, BotChatTreeChat, BotChatWhose } from './bot-chat-tree'
+import { botChatOffersDelete } from './bot-chat-tree'
 import { botSharePersonName } from './bot-home-of'
 import { botShareUsable } from './bot-team-shares'
 
@@ -38,6 +39,15 @@ function pickHas(pick: BotChatPersonPick, whose: BotChatWhose): boolean {
     case 'person':
       return typeof whose === 'object' && whose.accountId === pick.person.accountId
   }
+}
+
+/** What "Delete all except Home" takes: the pick's own chats that can go, never one listed only for
+ *  a picked person's workers under it. */
+export function botChatsToDelete(
+  chats: readonly BotChatTreeChat[],
+  pick: BotChatPersonPick
+): BotChatTreeChat[] {
+  return chats.filter((chat) => botChatOffersDelete(chat) && pickHas(pick, botChatWhose(chat)))
 }
 
 /** The chat as the pick shows it: only the pick's workers (each by its own Run's starter), under the

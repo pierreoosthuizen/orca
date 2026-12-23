@@ -655,7 +655,9 @@ describe('workspace-scoped agent resolution', () => {
       // 3. Real BotChatsPanel rendered while viewing K: clicking rows routes through view environment and stays in K.
       const chatsPanel = render(
         <TooltipProvider>
-          <BotChatsPanel />
+          <ConfirmationDialogProvider>
+            <BotChatsPanel />
+          </ConfirmationDialogProvider>
         </TooltipProvider>
       )
       // Chats opens on the viewer's own; Maya's show under Everyone.
