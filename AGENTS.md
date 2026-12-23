@@ -67,3 +67,5 @@ This is a customised fork of stablyai/orca; `main` carries the fork's changes on
 - Start new work on a feature branch. Commit, merge into `main`, push or open a PR only when the fork owner asks.
 - Never commit `CLAUDE.md` or `peer-identity.json`; they are local only.
 - Slack stays removed (`c2bce2814b7`, `41cd9baeaac`). On an upstream merge, keep Slack files deleted, drop new code that mounts or opens Slack setup, and keep the composer's Slack mirror switch (`NativeChatSlackMirrorItem`) out. Keep the shared CLI helpers under `src/cli/slack/`; bot-reply and Google use them.
+- After an upstream merge, run the pre-push check in `orca-build` (it has the merged dependencies) with `pnpm check:changed --base=<merged upstream commit>`. The default base covers every upstream commit and times out.
+- Don't reformat upstream code the fork doesn't otherwise change: layout-only edits conflict on the next merge and can break `max-lines`. When a conflict is layout-only on the fork side, take upstream's version.
