@@ -14,7 +14,9 @@ import {
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotChatTreeChat } from '../../../../shared/bots/bot-chat-tree'
 
-function ChatTitles({ lines }: { lines: { id: string; text: string }[] }): React.JSX.Element {
+type ChatLine = { id: string; text: string }
+
+function ChatTitles({ lines }: { lines: ChatLine[] }): React.JSX.Element {
   return (
     <ul className="scrollbar-sleek max-h-48 list-disc overflow-y-auto pl-5 text-sm text-muted-foreground">
       {lines.map(({ id, text }) => (
@@ -24,6 +26,34 @@ function ChatTitles({ lines }: { lines: { id: string; text: string }[] }): React
       ))}
     </ul>
   )
+}
+
+/** Deletes the chats one by one; returns those that stay, with why. */
+async function deleteListedChats(
+  listed: readonly ChatLine[],
+  run: (sessionId: string) => Promise<string | null>,
+  failed: string
+): Promise<ChatLine[]> {
+  const kept: ChatLine[] = []
+  let failedBefore = false
+  for (const [index, { id, text }] of listed.entries()) {
+    try {
+      const refusal = await run(id)
+      failedBefore = false
+      if (refusal !== null) {
+        kept.push({ id, text: `${text}: ${refusal}` })
+      }
+    } catch {
+      // Two in a row: the host stopped answering, so the rest would only time out one by one.
+      if (failedBefore) {
+        kept.push(...listed.slice(index))
+        break
+      }
+      failedBefore = true
+      kept.push({ id, text: `${text}: ${failed}` })
+    }
+  }
+  return kept
 }
 
 export function BotChatsDeleteAll({
@@ -72,28 +102,11 @@ export function BotChatsDeleteAll({
       return
     }
     setDeleting(true)
-    const kept: { id: string; text: string }[] = []
-    let failedBefore = false
-    for (const [index, { id, text }] of listed.entries()) {
-      try {
-        const refusal = await prepared.run(id)
-        failedBefore = false
-        if (refusal !== null) {
-          kept.push({ id, text: `${text}: ${refusal}` })
-        }
-      } catch {
-        // Two in a row: the host stopped answering, so the rest would only time out one by one.
-        if (failedBefore) {
-          kept.push(...listed.slice(index))
-          break
-        }
-        failedBefore = true
-        kept.push({
-          id,
-          text: `${text}: ${t('chats.delete.failed', "Couldn't delete the chat")}`
-        })
-      }
-    }
+    const kept = await deleteListedChats(
+      listed,
+      prepared.run,
+      t('chats.delete.failed', "Couldn't delete the chat")
+    )
     setDeleting(false)
     if (kept.length > 0) {
       toast.error(t('bots.chats.deleteAllKept', "Some chats couldn't be deleted"), {
