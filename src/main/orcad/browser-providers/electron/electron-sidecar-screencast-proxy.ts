@@ -238,13 +238,11 @@ export async function proxyElectronSidecarScreencast(input: {
         if (!readySettled) {
           readySettled = true
           rejectReady(error)
-        } else if (
-          !(
-            error instanceof BrowserError &&
-            isRecord(error.data) &&
-            error.data.reason === 'transport'
-          )
-        ) {
+        } else if (!(
+          error instanceof BrowserError &&
+          isRecord(error.data) &&
+          error.data.reason === 'transport'
+        )) {
           emitRewritten({ type: 'error', message: error.message })
         }
       }

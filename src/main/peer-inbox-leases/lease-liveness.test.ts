@@ -8,6 +8,7 @@ describe.skipIf(process.platform === 'win32')('liveLeaseOwners', () => {
     const exited = spawn('true', [], { stdio: 'ignore' })
     await new Promise((resolve) => exited.on('exit', resolve))
     try {
+      // ast-grep-ignore: test-no-wall-clock -- compared with the start time ps reports for a real process
       const now = Date.now()
       const live = { pid: child.pid!, startedAtMs: now }
       const reused = { pid: child.pid!, startedAtMs: now - 3_600_000 }

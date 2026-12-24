@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const files = vi.hoisted(() => ({ raw: null as string | null }))
+const files = vi.hoisted((): { raw: string | null } => ({ raw: null }))
 const fetchMock = vi.hoisted(() => vi.fn())
 const openAiKeyMock = vi.hoisted(() => vi.fn())
 
