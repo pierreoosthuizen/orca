@@ -45,6 +45,7 @@ import {
 } from '../composition/status-bar-usage-sections'
 import { GroupedPoolUsage } from './usage-grouped-pools'
 import { formatStatusBarSectionLabel } from './usage-pool-label'
+import { formatUsageRetryTime } from './usage-retry-time'
 import {
   createPoolGroupLabelIndex,
   isGroupedUsagePool
@@ -255,7 +256,7 @@ export function ProviderSegment({
   const provider = p?.provider ?? 'claude'
   const usageFormat = useAppStoreKey('statusBarUsageFormat')
   const template = resolveStatusBarUsageTemplate(usageFormat, provider)
-  const statusLabel = p ? getProviderUsageStatusLabel(p, t) : ''
+  const statusLabel = p ? getProviderUsageStatusLabel(p, t, formatUsageRetryTime) : ''
   // Why: not a problem; the CLI updates its own login the next time it runs.
   const calm = p ? isUsageWaitingForCli(p) : false
   const calmClock = useNow(60_000, calm && p?.status === 'error')

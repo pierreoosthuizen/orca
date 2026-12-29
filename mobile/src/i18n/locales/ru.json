@@ -30,6 +30,8 @@
       "signIn": "Войти"
     },
     "claude": {
+      "usageCheckDelayed": "Проверка использования отложена",
+      "usageCheckDelayedUntil": "Проверка использования отложена, повтор: {{time}}",
       "usageSignInLabel": "Войти снова",
       "usageSignInMessage": "Для этой учётной записи нужен повторный вход."
     },

@@ -400,6 +400,13 @@ export const rosterFableOnlyRefreshError = rosterFixture(
   REFRESH_FAILED
 )
 
+const NO_WINDOWS = { session: null, weekly: null, fableWeekly: null }
+export const rosterClaudeCheckDelayed = rosterFixture(PRESETS.fable, 'used', 'compact', 480, {
+  ...REFRESH_FAILED,
+  ...NO_WINDOWS,
+  usageMetadata: { failureKind: 'rate-limited', retryAtMs: Date.now() + 15 * MIN }
+})
+
 export const rosterFableOnlyLow = rosterFixture(PRESETS.fableOnlyLow, 'used', 'compact')
 export const rosterFableOnlyLowDetailed = rosterFixture(PRESETS.fableOnlyLow, 'used', 'verbose')
 

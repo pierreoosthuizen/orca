@@ -30,6 +30,8 @@
       "signIn": "Se connecter"
     },
     "claude": {
+      "usageCheckDelayed": "Vérification de l’utilisation retardée",
+      "usageCheckDelayedUntil": "Vérification de l’utilisation retardée, nouvel essai : {{time}}",
       "usageSignInLabel": "Se reconnecter",
       "usageSignInMessage": "Ce compte nécessite une nouvelle connexion."
     },

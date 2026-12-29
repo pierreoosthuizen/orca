@@ -30,6 +30,8 @@
       "signIn": "サインイン"
     },
     "claude": {
+      "usageCheckDelayed": "使用量の確認が遅れています",
+      "usageCheckDelayedUntil": "使用量の確認が遅れています（再試行 {{time}}）",
       "usageSignInLabel": "もう一度サインイン",
       "usageSignInMessage": "このアカウントは再度サインインが必要です。"
     },

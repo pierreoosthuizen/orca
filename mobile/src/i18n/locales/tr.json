@@ -30,6 +30,8 @@
       "signIn": "Oturum aç"
     },
     "claude": {
+      "usageCheckDelayed": "Kullanım denetimi gecikti",
+      "usageCheckDelayedUntil": "Kullanım denetimi gecikti, yeniden deneme: {{time}}",
       "usageSignInLabel": "Yeniden oturum aç",
       "usageSignInMessage": "Bu hesapta yeniden oturum açmanız gerekiyor."
     },

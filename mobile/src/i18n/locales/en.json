@@ -566,6 +566,8 @@
       "addAccount": "Add account"
     },
     "claude": {
+      "usageCheckDelayed": "Usage check delayed",
+      "usageCheckDelayedUntil": "Usage check delayed, retrying {{time}}",
       "usageSignInLabel": "Sign in again",
       "usageSignInMessage": "This account needs you to sign in again."
     },

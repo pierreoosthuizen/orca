@@ -30,6 +30,8 @@
       "signIn": "Anmelden"
     },
     "claude": {
+      "usageCheckDelayed": "Nutzungsabfrage verzögert",
+      "usageCheckDelayedUntil": "Nutzungsabfrage verzögert, neuer Versuch {{time}}",
       "usageSignInLabel": "Erneut anmelden",
       "usageSignInMessage": "Für dieses Konto ist eine erneute Anmeldung erforderlich."
     },

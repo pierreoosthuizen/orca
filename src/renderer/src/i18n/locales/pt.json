@@ -28892,6 +28892,8 @@
       "systemDefaultIsSavedDismiss": "Dispensar",
       "signInRequired": "Entre novamente para usar esta conta",
       "signInAgain": "Entrar novamente",
+      "usageCheckDelayed": "Verificação de uso adiada",
+      "usageCheckDelayedUntil": "Verificação de uso adiada, nova tentativa: {{time}}",
       "usageSignInLabel": "Entrar novamente",
       "usageSignInMessage": "Esta conta precisa de um novo login.",
       "signIn": "Entrar",

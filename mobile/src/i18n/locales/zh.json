@@ -30,6 +30,8 @@
       "signIn": "登录"
     },
     "claude": {
+      "usageCheckDelayed": "用量查询已延迟",
+      "usageCheckDelayedUntil": "用量查询已延迟，重试时间 {{time}}",
       "usageSignInLabel": "重新登录",
       "usageSignInMessage": "此账户需要你重新登录"
     },

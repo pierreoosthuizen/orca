@@ -30,6 +30,8 @@
       "signIn": "로그인"
     },
     "claude": {
+      "usageCheckDelayed": "사용량 확인 지연됨",
+      "usageCheckDelayedUntil": "사용량 확인 지연됨, 재시도 {{time}}",
       "usageSignInLabel": "다시 로그인",
       "usageSignInMessage": "이 계정에 다시 로그인해야 합니다."
     },

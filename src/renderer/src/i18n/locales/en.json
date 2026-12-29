@@ -28624,6 +28624,8 @@
       "systemDefaultIsSavedDismiss": "Dismiss",
       "signInRequired": "Sign in again to use this account",
       "signInAgain": "Sign in again",
+      "usageCheckDelayed": "Usage check delayed",
+      "usageCheckDelayedUntil": "Usage check delayed, retrying {{time}}",
       "usageSignInLabel": "Sign in again",
       "usageSignInMessage": "This account needs you to sign in again.",
       "signIn": "Sign in",

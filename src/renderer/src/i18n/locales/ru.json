@@ -29423,6 +29423,8 @@
       "systemDefaultIsSavedDismiss": "Скрыть",
       "signInRequired": "Войдите снова для использования этой учётной записи",
       "signInAgain": "Войти снова",
+      "usageCheckDelayed": "Проверка использования отложена",
+      "usageCheckDelayedUntil": "Проверка использования отложена, повтор: {{time}}",
       "usageSignInLabel": "Войти снова",
       "usageSignInMessage": "Для этой учётной записи нужен повторный вход.",
       "signIn": "Войти",

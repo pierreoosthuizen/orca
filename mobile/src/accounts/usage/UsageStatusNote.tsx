@@ -6,10 +6,19 @@ import {
 } from '../../../../src/shared/agent-usage/status-copy/usage-error-copy'
 import { formatRateLimitUserFacingError } from '../../../../src/shared/agent-usage/status-copy/rate-limit-user-facing-error'
 import type { ProviderRateLimits } from '../accounts-snapshot'
+import { getUiIntlLocale } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-// The decoded snapshot leaves usageMetadata untyped; read only the strings the copy needs.
+
+function formatRetryTime(retryAtMs: number): string {
+  return new Intl.DateTimeFormat(getUiIntlLocale(), {
+    hour: 'numeric',
+    minute: '2-digit'
+  }).format(retryAtMs)
+}
+
+// The decoded snapshot leaves usageMetadata untyped; read only the fields the copy needs.
 function readStatusCopySource(limits: ProviderRateLimits): UsageStatusCopySource {
   const metadata: unknown = limits.usageMetadata
   if (typeof metadata !== 'object' || metadata === null) {
@@ -25,10 +34,14 @@ function readStatusCopySource(limits: ProviderRateLimits): UsageStatusCopySource
       : undefined
   const refreshNeedsGhSetup =
     'refreshNeedsGhSetup' in metadata && metadata.refreshNeedsGhSetup === true
+  const retryAtMs =
+    'retryAtMs' in metadata && typeof metadata.retryAtMs === 'number'
+      ? metadata.retryAtMs
+      : undefined
   return {
     provider: limits.provider,
     error: limits.error,
-    usageMetadata: { failureKind, credentialSource, refreshNeedsGhSetup }
+    usageMetadata: { failureKind, credentialSource, refreshNeedsGhSetup, retryAtMs }
   }
 }
 
@@ -69,7 +82,7 @@ export function UsageStatusNote({
     )
   }
   const source = readStatusCopySource(limits)
-  const label = getProviderUsageStatusLabel(source, t)
+  const label = getProviderUsageStatusLabel(source, t, formatRetryTime)
   const message = getProviderUsageErrorMessage(source, t)
   return (
     <View>

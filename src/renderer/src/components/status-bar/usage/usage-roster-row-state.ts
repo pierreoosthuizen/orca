@@ -10,6 +10,7 @@ import type { StatusBarUsageMode } from '../../../../../shared/status-bar/status
 import { formatApiSpend } from '../../../../../shared/agent-usage/display/api-spend-format'
 import { formatContextTokenCount } from '../../../../../shared/native-chat/native-chat-context-usage-summary'
 import { formatApiSpendText } from './usage-chip-title'
+import { formatUsageRetryTime } from './usage-retry-time'
 import { antigravityChatBillingSource } from '@/components/provider-accounts/antigravity-chat-billing-words'
 
 export type UsageRosterRowState = {
@@ -105,7 +106,10 @@ export function getUsageRosterRowState(
     }
   }
   if (provider.status === 'error') {
-    return { kind: 'error', statusLabel: getProviderUsageStatusLabel(provider, t) }
+    return {
+      kind: 'error',
+      statusLabel: getProviderUsageStatusLabel(provider, t, formatUsageRetryTime)
+    }
   }
   if (provider.status === 'unavailable') {
     return {

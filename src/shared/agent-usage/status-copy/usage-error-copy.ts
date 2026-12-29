@@ -10,6 +10,7 @@ import {
   isCodexUsageUnavailable
 } from '../../agent-accounts/codex/codex-auth-errors'
 import type { UsageCopyTranslate } from './usage-copy-translate'
+import { getUsageCheckDelayedLabel, type FormatRetryTime } from './usage-check-delayed-copy'
 import {
   getDelegatedCliRefreshLabel,
   getDelegatedCliRefreshProvider,
@@ -26,6 +27,7 @@ export type UsageStatusCopySource = {
   provider: string
   error: string | null
   usageMetadata?: Pick<UsageRateLimitMetadata, 'ownerNotSetUp' | 'unverifiableOwner'> & {
+    retryAtMs?: number
     failureKind?: string
     credentialSource?: string
     refreshNeedsGhSetup?: boolean
@@ -91,7 +93,8 @@ export { isClaudeUsageWaitingForClaude, isCodexUsageWaitingForCodex, isUsageWait
 
 export function getProviderUsageStatusLabel(
   p: UsageStatusCopySource,
-  t: UsageCopyTranslate
+  t: UsageCopyTranslate,
+  formatRetryTime?: FormatRetryTime
 ): string {
   if (p.usageMetadata?.ownerNotSetUp) {
     return getOwnerNotSetUpLabel(p.usageMetadata.ownerNotSetUp, t)
@@ -132,11 +135,12 @@ export function getProviderUsageStatusLabel(
       // Why: the host reports this only for a selected account whose own profile has no login.
       case 'missing-credentials':
         return t('accounts.claude.usageSignInLabel', 'Sign in again')
+      case 'rate-limited':
+        return getUsageCheckDelayedLabel(p.usageMetadata.retryAtMs, t, formatRetryTime)
       case 'missing-scope':
       case 'network':
       case 'no-subscription':
       case 'parse':
-      case 'rate-limited':
       case 'server':
       case 'unknown':
       case undefined:

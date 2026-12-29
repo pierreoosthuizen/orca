@@ -28641,6 +28641,8 @@
       "systemDefaultIsSavedDismiss": "Ignorer",
       "signInRequired": "Reconnectez-vous pour utiliser ce compte",
       "signInAgain": "Se reconnecter",
+      "usageCheckDelayed": "Vérification de l’utilisation retardée",
+      "usageCheckDelayedUntil": "Vérification de l’utilisation retardée, nouvel essai : {{time}}",
       "usageSignInLabel": "Se reconnecter",
       "usageSignInMessage": "Ce compte nécessite une nouvelle connexion.",
       "signIn": "Se connecter",

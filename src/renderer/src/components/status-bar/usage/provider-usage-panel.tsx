@@ -34,6 +34,7 @@ import {
 import { formatResetsInCaption } from './usage-reset-caption'
 import { UsageBar, UsageValue } from './usage-meter'
 import { formatBlockedUsageReason } from './usage-blocked-reason'
+import { formatUsageRetryTime } from './usage-retry-time'
 import { getBlockedUsageWindows } from '../../../../../shared/agent-usage/rate-limits/rate-limit-spent-windows'
 
 // Tooltips invert the theme; use background text tokens for legible primary and secondary content.
@@ -172,7 +173,7 @@ export function ProviderPanel({
         )}
         <div className={embedded ? undefined : 'mt-2'}>
           <ProviderUsageErrorMessage
-            label={getProviderUsageStatusLabel(p, t)}
+            label={getProviderUsageStatusLabel(p, t, formatUsageRetryTime)}
             message={usageSignInHint ?? getProviderUsageErrorMessage(p, t)}
             detail={signInRequired ? (p.error ?? undefined) : undefined}
             inverted={inverted}
@@ -283,7 +284,9 @@ export function ProviderPanel({
 
       {p.error ? (
         <ProviderUsageErrorMessage
-          label={hasOwnStatusCopy ? getProviderUsageStatusLabel(p, t) : undefined}
+          label={
+            hasOwnStatusCopy ? getProviderUsageStatusLabel(p, t, formatUsageRetryTime) : undefined
+          }
           message={
             hasOwnStatusCopy
               ? getProviderUsageErrorMessage(p, t)

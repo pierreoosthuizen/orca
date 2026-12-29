@@ -27753,6 +27753,8 @@
       "systemDefaultIsSavedDismiss": "Descartar",
       "signInRequired": "Inicia sesión de nuevo para usar esta cuenta",
       "signInAgain": "Iniciar sesión de nuevo",
+      "usageCheckDelayed": "Consulta de uso retrasada",
+      "usageCheckDelayedUntil": "Consulta de uso retrasada, reintento: {{time}}",
       "usageSignInLabel": "Iniciar sesión de nuevo",
       "usageSignInMessage": "Esta cuenta necesita que inicies sesión de nuevo.",
       "signIn": "Iniciar sesión",

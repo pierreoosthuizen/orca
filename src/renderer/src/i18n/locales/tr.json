@@ -28340,6 +28340,8 @@
       "systemDefaultIsSavedDismiss": "Kapat",
       "signInRequired": "Bu hesabı kullanmak için yeniden oturum açın",
       "signInAgain": "Yeniden oturum aç",
+      "usageCheckDelayed": "Kullanım denetimi gecikti",
+      "usageCheckDelayedUntil": "Kullanım denetimi gecikti, yeniden deneme: {{time}}",
       "usageSignInLabel": "Yeniden oturum aç",
       "usageSignInMessage": "Bu hesapta yeniden oturum açmanız gerekiyor.",
       "signIn": "Oturum aç",

@@ -28337,6 +28337,8 @@
       "systemDefaultIsSavedDismiss": "Ausblenden",
       "signInRequired": "Erneute Anmeldung erforderlich, um dieses Konto zu verwenden",
       "signInAgain": "Erneut anmelden",
+      "usageCheckDelayed": "Nutzungsabfrage verzögert",
+      "usageCheckDelayedUntil": "Nutzungsabfrage verzögert, neuer Versuch {{time}}",
       "usageSignInLabel": "Erneut anmelden",
       "usageSignInMessage": "Für dieses Konto ist eine erneute Anmeldung erforderlich.",
       "signIn": "Anmelden",
