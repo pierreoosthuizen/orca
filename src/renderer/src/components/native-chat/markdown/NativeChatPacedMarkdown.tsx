@@ -30,6 +30,7 @@ export function NativeChatPacedMarkdown({
       {...props}
       ref={root}
       rowKey={rowKey}
+      data-native-chat-drawing={streaming || paced.text.length < content.length ? '' : undefined}
       content={paced.text}
       streaming={streaming || paced.revealing}
       fadeFrom={paced.fadeFrom}

@@ -197,6 +197,7 @@ export function useNativeChatWindowRange(
   count: number,
   revealIndex: number,
   newRowsMarkerIndex: number | undefined,
+  readAloudIndex: number | undefined,
   transcriptKey: string | undefined
 ) {
   const tab = useContext(NativeChatViewTabContext)
@@ -204,11 +205,11 @@ export function useNativeChatWindowRange(
   return useMemo(
     () =>
       createWindowRange(
-        nativeChatPinnedRowIndexes({ count, revealIndex, newRowsMarkerIndex }),
+        nativeChatPinnedRowIndexes({ count, revealIndex, newRowsMarkerIndex, readAloudIndex }),
         tab,
         transcriptKey
       ),
-    [count, revealIndex, newRowsMarkerIndex, tab, transcriptKey]
+    [count, revealIndex, newRowsMarkerIndex, readAloudIndex, tab, transcriptKey]
   )
 }
 

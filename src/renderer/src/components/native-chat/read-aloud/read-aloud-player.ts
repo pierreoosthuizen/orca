@@ -9,11 +9,8 @@ import {
   showNotReadyToast,
   voiceSettings
 } from './read-aloud-support'
-import {
-  extractReadAloudSentences,
-  splitForSynthesis,
-  type ReadAloudSentence
-} from './read-aloud-text'
+import { readAloudHighlight } from './read-aloud-highlight'
+import { extractReadAloudSentences, splitForSynthesis } from './read-aloud-text'
 
 export type ReadAloudStatus = 'idle' | 'loading' | 'playing'
 export type ReadAloudSnapshot = { messageId: string | null; status: ReadAloudStatus }
@@ -21,68 +18,21 @@ export type ReadAloudSnapshot = { messageId: string | null; status: ReadAloudSta
 type Unit = { sentenceIndex: number; text: string }
 type Request = { requestId: string; promise: Promise<ArrayBuffer> }
 
-const HIGHLIGHT_NAME = 'orca-read-aloud'
-
 let snapshot: ReadAloudSnapshot = { messageId: null, status: 'idle' }
 const listeners = new Set<() => void>()
 let generation = 0
-let sentenceTexts: string[] = []
 let units: Unit[] = []
 let requests = new Map<number, Request>()
 let audio: HTMLAudioElement | null = null
 let audioUrl: string | null = null
-let rowEl: HTMLElement | null = null
-let rowSentences: ReadAloudSentence[] = []
-let currentSentence = -1
 let unsubscribeStore: (() => void) | null = null
+// Started by the chat's automatic switch, which itself stops it when the chat is left.
+let automatic = false
 
 function setSnapshot(next: ReadAloudSnapshot): void {
   snapshot = next
   for (const listener of listeners) {
     listener()
-  }
-}
-
-function paintHighlight(): void {
-  if (typeof CSS === 'undefined' || !('highlights' in CSS) || typeof Highlight !== 'function') {
-    return
-  }
-  let ranges = rowSentences[currentSentence]?.ranges ?? []
-  if (ranges.length > 0 && !ranges.every((range) => range.startContainer.isConnected)) {
-    rederiveRanges()
-    ranges = rowSentences[currentSentence]?.ranges ?? []
-  }
-  if (ranges.length > 0 && ranges.every((range) => range.startContainer.isConnected)) {
-    const highlight = new Highlight()
-    for (const range of ranges) {
-      highlight.add(range)
-    }
-    // Below the find highlights, so a find match shows on top.
-    highlight.priority = -1
-    CSS.highlights.set(HIGHLIGHT_NAME, highlight)
-  } else {
-    CSS.highlights.delete(HIGHLIGHT_NAME)
-  }
-}
-
-function clearHighlight(): void {
-  if (typeof CSS !== 'undefined' && 'highlights' in CSS) {
-    CSS.highlights.delete(HIGHLIGHT_NAME)
-  }
-}
-
-function sameTexts(sentences: ReadAloudSentence[]): boolean {
-  return (
-    sentences.length === sentenceTexts.length &&
-    sentences.every((sentence, i) => sentence.text === sentenceTexts[i])
-  )
-}
-
-function rederiveRanges(): void {
-  const markdown = rowEl?.querySelector('[data-native-chat-find-entry]')
-  rowSentences = markdown ? extractReadAloudSentences(markdown) : []
-  if (!sameTexts(rowSentences)) {
-    rowSentences = []
   }
 }
 
@@ -129,7 +79,8 @@ function watchStore(): void {
   unsubscribeStore = subscribeAppStoreKeys(
     ['settings', 'activeWorktreeId', 'groupsByWorktree', 'dictationState'],
     () => {
-      if (place() !== startedAt || dictationLive() || !readAloudEnabled()) {
+      const left = !automatic && (place() !== startedAt || !readAloudEnabled())
+      if (left || dictationLive()) {
         stop()
         return
       }
@@ -142,14 +93,12 @@ function watchStore(): void {
 
 export function stop(): void {
   generation += 1
+  automatic = false
   releaseAudio()
   cancelRequests()
   stopStoreWatch()
-  sentenceTexts = []
   units = []
-  rowSentences = []
-  currentSentence = -1
-  clearHighlight()
+  readAloudHighlight.end()
   if (snapshot.status !== 'idle') {
     setSnapshot({ messageId: null, status: 'idle' })
   }
@@ -229,8 +178,7 @@ async function playUnit(gen: number, index: number): Promise<void> {
   if (gen !== generation) {
     return
   }
-  currentSentence = units[index].sentenceIndex
-  paintHighlight()
+  readAloudHighlight.show(units[index].sentenceIndex)
   setSnapshot({ messageId: snapshot.messageId, status: 'playing' })
   request(index + 1)?.promise.catch((error: unknown) => {
     if (gen === generation) {
@@ -250,6 +198,26 @@ export function toggle(messageId: string, row: HTMLElement | null): void {
     stop()
     return
   }
+  start(messageId, row, false)
+}
+
+/** Reads a reply no one pressed for: it never cuts off one that was, and explains nothing. */
+export function startAutomatic(messageId: string, row: HTMLElement): void {
+  if (snapshot.status === 'idle' || (automatic && snapshot.messageId !== messageId)) {
+    start(messageId, row, true)
+  }
+}
+
+export function stopAutomatic(): void {
+  if (automatic) {
+    stop()
+  }
+}
+
+function start(messageId: string, row: HTMLElement | null, startedAutomatically: boolean): void {
+  if (startedAutomatically && dictationLive()) {
+    return
+  }
   stop()
   if (dictationLive()) {
     toast(translate('components.native-chat.readAloudDictating', 'Stop dictating to read aloud'))
@@ -261,13 +229,14 @@ export function toggle(messageId: string, row: HTMLElement | null): void {
   }
   const sentences = extractReadAloudSentences(markdown)
   if (sentences.length === 0) {
-    toast(translate('components.native-chat.readAloudNothing', 'Nothing to read aloud'))
+    if (!startedAutomatically) {
+      toast(translate('components.native-chat.readAloudNothing', 'Nothing to read aloud'))
+    }
     return
   }
   const gen = generation
-  rowEl = row
-  rowSentences = sentences
-  sentenceTexts = sentences.map((sentence) => sentence.text)
+  automatic = startedAutomatically
+  readAloudHighlight.begin(row, sentences)
   units = sentences.flatMap((sentence, sentenceIndex) =>
     splitForSynthesis(sentence.text).map((text) => ({ sentenceIndex, text }))
   )
@@ -298,14 +267,7 @@ export function attachRow(messageId: string, row: HTMLElement | null): void {
   if (snapshot.messageId !== messageId || snapshot.status === 'idle') {
     return
   }
-  rowEl = row
-  if (!row) {
-    rowSentences = []
-    clearHighlight()
-    return
-  }
-  rederiveRanges()
-  paintHighlight()
+  readAloudHighlight.attachRow(row)
 }
 
 export function subscribe(listener: () => void): () => void {
@@ -317,4 +279,12 @@ export function getSnapshot(): ReadAloudSnapshot {
   return snapshot
 }
 
-export const readAloudPlayer = { toggle, stop, attachRow, subscribe, getSnapshot }
+export const readAloudPlayer = {
+  toggle,
+  startAutomatic,
+  stop,
+  stopAutomatic,
+  attachRow,
+  subscribe,
+  getSnapshot
+}

@@ -1,7 +1,7 @@
 # [POD-READ-ALOUD] Read aloud for chat replies — development specification
 
 **Source:** Pierre's request in the pod session, 2026-12-17, his answers to two intake rounds, and a Claude Desktop screenshot of its "Read aloud" row action · **Author:** pod · **Date:** 2026-12-17
-**Status:** accepted by Pierre 2026-12-17 (holder row only); Amendment 1 (AC-13 to AC-17) chosen by Pierre 2026-12-17; both panel-reviewed (first pass) with findings folded in; first build on feat/read-aloud, code-reviewed (Opus), fixes in 740cd045476
+**Status:** accepted by Pierre 2026-12-17 (holder row only); Amendment 1 (AC-13 to AC-17) chosen by Pierre 2026-12-17; both panel-reviewed (first pass) with findings folded in; first build on feat/read-aloud, code-reviewed (Opus), fixes in 740cd045476; Amendment 2 (AC-18 to AC-24) requested by Pierre 2026-12-31 through Forge (REQ-forge-auto-read-aloud-2026-12-31)
 
 ## 1. Summary & intent
 
@@ -48,6 +48,16 @@ Pierre's request named Parakeet, but Parakeet is speech-to-text only (Orca runs 
 - [ ] AC-15: With "OpenAI-compatible server" selected, the section shows that server's base URL and model, plus Set up, Change and Remove actions. These open a dialog with base URL, model, API key (optional) and voice fields. Voice is free text, because Orca cannot list another server's voices. The setup is saved encrypted in its **own** file, `openai-compatible-tts-provider.enc`. This is separate from the transcription provider, because that slot holds a transcription model.
 - [ ] AC-16: Saving the compatible-server dialog verifies the setup: Orca sends one short synthesis request ("Read aloud is ready."). The dialog saves only if that returns audio, and it plays that audio. On failure the dialog shows the provider's message, sanitized, and saves nothing.
 - [ ] AC-17: Requests to a compatible server go to `<base>/audio/speech`. Orca accepts a base URL such as `http://localhost:8880/v1` or the full `.../audio/speech` URL. It rejects credentials embedded in the URL, the same rules as `openAiCompatibleTranscriptionUrl` (`src/shared/speech/openai-compatible-endpoint.ts`). The key is sent only to the host it was saved for: a blank key on Change keeps the saved key only while the endpoint is unchanged, mirroring `resolveOpenAiCompatibleSpeechProviderInput`. AC-11 and AC-12 apply unchanged.
+
+**Amendment 2 (Pierre, 2026-12-31, relayed by Forge, `REQ-forge-auto-read-aloud-2026-12-31`): read replies automatically.** This takes "auto-reading new replies" out of §10.
+
+- [ ] AC-18: The composer under-row of a structured chat has a "Read replies automatically" switch beside the show/hide Read aloud switch. It is off in every chat, is never saved, and is on in at most one chat at a time. Terminal sessions, terminal-backed chat views, bot group rooms, a chat still being created and the web shell do not get it. Like the show/hide switch, it needs Settings' composer details row to be on.
+- [ ] AC-19: With the switch on, when a turn completes, its final reply (the row that holds the turn's actions) is read with the existing player, once its words have finished fading in, even if that row is scrolled out of view.
+- [ ] AC-20: Turning the switch on never reads an older reply. A reply already being written is read when its turn ends. Stopped, superseded and failed turns, and a rewind to an older turn, read nothing.
+- [ ] AC-21: Leaving the chat (another tab, workspace or view, or closing it) stops automatic speech and turns the switch off. Focusing another pane while the chat stays on screen does not.
+- [ ] AC-22: When Orca's window loses focus, automatic speech stops at once and the switch stays on. A turn that ends while Orca is unfocused is never read. The next one that ends with Orca focused is. Focusing a browser pane inside Orca is not losing focus.
+- [ ] AC-23: Automatic reading makes no toast for a reply with nothing to say, and stays silent during dictation. With no speech provider set up, the switch turns itself back off and shows the existing "Add an OpenAI key" message.
+- [ ] AC-24: Speech started with the row's Read aloud button behaves as before, and an automatic reading never cuts it off. Hiding that button does not affect the automatic switch.
 
 ## 2. Classification
 
@@ -152,6 +162,16 @@ Anchors to the first build (`feat/read-aloud` @ `71cdb53debb`):
 - **Preload `SpeechApi`:** the three new methods, all optional (the web shell lacks them).
 - **Settings UI:** a provider radio, the model select, the voice select filtered by model, and a compatible-server row and dialog. The dialog follows `OpenAiCompatibleProviderDialog.tsx` but is a separate component, so the transcription dialog is not touched.
 
+### Amendment 2: read replies automatically
+
+- **Turn end:** `auto-read-aloud-turns.ts` follows the host's newest turn record (`latestTurn`). The first observation after switching on is only a baseline. If a queued message opens the next turn in the same update, the ended turn's own journal record says whether it completed. A turn's key comes only from that turn, never from the last drawn row, and a turn whose `completedAt` is before Orca regained focus is skipped.
+- **State:** `auto-read-aloud.ts` is a module store holding the one chat that is on, the tracker, and the turn whose reply is waited for (30 s at most).
+- **Row:** `use-auto-read-aloud.ts` runs in `NativeChatMessageList`. It finds the turn's `endsResponse` slot, pins it in the virtual window until its text is taken, and waits for `data-native-chat-message-id` with no `[data-native-chat-drawing]` (set by `NativeChatPacedMarkdown` until all the text is drawn) or `[data-word-group]` left.
+- **Focus:** `lib/window-activity/use-window-active.ts`, the main process's window report, because `document.hasFocus()` goes false when an in-app browser pane has focus.
+- **Player:** `startAutomatic` and `stopAutomatic`. Automatic speech skips the tab and settings watch, since the switch owns leaving. The highlight code moved to `read-aloud-highlight.ts` for the line limit.
+- **Client data:** the §1 ruling covers this. Automatic reading sends more text to the speech provider than pressing the button does.
+- **Test:** `auto-read-aloud-turns.test.ts` (AC-20). Naming the wrong turn would speak an old reply and send its text out.
+
 ## 5. Contracts / props / interfaces touched
 
 - **IPC `speech:synthesize`:** `(args: { requestId: string; text: string; voice: string }) => Promise<ArrayBuffer>`. It rejects with a sanitized message when there is no key, the text is too long, the voice is unknown, the request is cancelled, or the provider returns an error.
@@ -223,7 +243,7 @@ Commands:
 
 ## 10. Out of scope / non-goals
 
-- **Extras Pierre left unticked:** auto-reading new replies, a keyboard shortcut, the mobile client, and synthesis on remote hosts.
+- **Extras Pierre left unticked:** a keyboard shortcut, the mobile client, and synthesis on remote hosts.
 - **Web/paired-browser shell:** the button is hidden there.
 - **Pause and resume, or a scrubber:** Pierre chose a play/stop toggle.
 - **Escape to stop playback.**

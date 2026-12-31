@@ -62,6 +62,8 @@ import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-sess
 import { NativeChatWorkerChipHost } from './tools/tasks/dock/worker-chip-slot'
 import { NativeChatStructuredTranscript } from './NativeChatStructuredTranscript'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { AutoReadAloudSessionContext } from './read-aloud/auto-read-aloud'
+import { useAutoReadAloudUntilLeft } from './read-aloud/use-auto-read-aloud'
 import { useHandoffCards } from './handoff-cards/use-handoff-cards'
 import { useHandoffComposerTransport } from './handoff-cards/use-handoff-composer-transport'
 import { NativeChatWaitingBand } from './handoff-cards/NativeChatWaitingBand'
@@ -76,6 +78,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const activeAgent = hostExecution.agent ?? props.agent
   const activeProps = activeAgent === props.agent ? props : { ...props, agent: activeAgent }
   useRecheckNativeChatFileLinksWhenTurnEnds(controller.isWorking)
+  useAutoReadAloudUntilLeft(props.sessionId, props.isVisible)
   const { optionPickerRequest, setOptionPickerRequest, transcriptResetCount } =
     useNativeChatSessionSwapState(props.sessionId, controller.epoch, controller.contextClear.clears)
   const historyPhase = structuredChatHistoryPhase(provisionalLaunch, controller)
@@ -370,19 +373,23 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   }
                 />
               ) : null}
-              <NativeChatStructuredDockFooter
-                pane={activeProps}
-                paneKey={paneKey}
-                composerRef={composerRef}
-                composerShown={composerShown}
-                install={install}
-                setupFailedInCard={viewState.kind === 'ready' && bot.setupFailed}
-                composerStopControls={bot.stopControls.composer}
-                steerHead={bot.stopControls.stopping ? undefined : submits.queuedMessages.steerHead}
-                transport={composerTransport}
-                notices={notices}
-                messages={session.messages}
-              />
+              <AutoReadAloudSessionContext value={props.sessionId}>
+                <NativeChatStructuredDockFooter
+                  pane={activeProps}
+                  paneKey={paneKey}
+                  composerRef={composerRef}
+                  composerShown={composerShown}
+                  install={install}
+                  setupFailedInCard={viewState.kind === 'ready' && bot.setupFailed}
+                  composerStopControls={bot.stopControls.composer}
+                  steerHead={
+                    bot.stopControls.stopping ? undefined : submits.queuedMessages.steerHead
+                  }
+                  transport={composerTransport}
+                  notices={notices}
+                  messages={session.messages}
+                />
+              </AutoReadAloudSessionContext>
             </NativeChatUsageLimitActionsProvider>
           </NativeChatSubagentSheetLayer>
           {handOff.dialog}
