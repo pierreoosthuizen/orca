@@ -38,9 +38,9 @@ export function NativeChatAutoReadAloudToggle(): React.JSX.Element | null {
       <TooltipTrigger asChild>
         <Button
           type="button"
-          variant="ghost"
+          variant="chat-tool"
           size="xs"
-          className="h-5.5 shrink-0 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+          className="h-5.5 shrink-0"
           aria-label={t(
             'components.native-chat.autoReadAloudToggle.turnOn',
             'Read replies automatically'
