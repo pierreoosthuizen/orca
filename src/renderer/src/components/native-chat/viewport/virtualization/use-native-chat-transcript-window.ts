@@ -38,6 +38,7 @@ export function useNativeChatTranscriptWindow({
   isVisible,
   revealIndex,
   newRowsMarkerIndex,
+  readAloudIndex,
   unfoldedForFind = false,
   typography = DEFAULT_ROW_TYPOGRAPHY,
   transcriptKey
@@ -49,6 +50,8 @@ export function useNativeChatTranscriptWindow({
   revealIndex: number
   /** Slot drawing the "New" marker, or -1. */
   newRowsMarkerIndex?: number
+  /** Slot about to be read aloud, or -1. */
+  readAloudIndex?: number
   unfoldedForFind?: boolean
   /** Chat text scale; gap scales with the text size. */
   typography?: NativeChatRowTypography
@@ -72,6 +75,7 @@ export function useNativeChatTranscriptWindow({
     slots.length,
     revealIndex,
     newRowsMarkerIndex,
+    readAloudIndex,
     transcriptKey
   )
   const scaledGapPx = NATIVE_CHAT_ROW_GAP_PX * typography.spacingScale

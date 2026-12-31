@@ -11,20 +11,23 @@ export type NativeChatPinnedRowsInput = {
   revealIndex?: number | null
   /** Keep the New marker mounted so it can reveal itself and detect reader replies. */
   newRowsMarkerIndex?: number | null
+  /** Keep a reply mounted until reading it aloud has taken its text. */
+  readAloudIndex?: number | null
 }
 
 /** Pin the live tail for aria-live announcements and measured-height accuracy during streaming. */
 export function nativeChatPinnedRowIndexes({
   count,
   revealIndex,
-  newRowsMarkerIndex
+  newRowsMarkerIndex,
+  readAloudIndex
 }: NativeChatPinnedRowsInput): ReadonlySet<number> {
   const pinned = new Set<number>()
   if (count <= 0) {
     return pinned
   }
   pinned.add(count - 1)
-  for (const index of [revealIndex, newRowsMarkerIndex]) {
+  for (const index of [revealIndex, newRowsMarkerIndex, readAloudIndex]) {
     if (index != null && index >= 0 && index < count) {
       pinned.add(index)
     }

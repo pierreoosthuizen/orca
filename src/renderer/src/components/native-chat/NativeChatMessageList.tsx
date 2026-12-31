@@ -56,6 +56,7 @@ import { useNativeChatTurnOpenedPullRequests } from './tools/pull-requests/use-n
 import { NativeChatPullRequestChangeContext } from './tools/pull-requests/NativeChatOpenedPullRequestCard'
 import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-transcript-tail-row'
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
+import { useAutoReadAloudReplies } from './read-aloud/use-auto-read-aloud'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
@@ -213,6 +214,14 @@ export function NativeChatMessageList({
     isVisible && session.readCurrent === true,
     transcriptKey
   )
+  const readAloudIndex = useAutoReadAloudReplies({
+    sessionId: subagentId === null ? session.sessionId : null,
+    latestTurn,
+    journalItems,
+    liveTurnKey,
+    slots,
+    contentRef
+  })
   const transcriptWindow = useNativeChatTranscriptWindow({
     scrollRef,
     slots,
@@ -221,6 +230,7 @@ export function NativeChatMessageList({
     // Rail jumps, diff reveals and subagent reveals share one mutually exclusive pin.
     revealIndex: navigationRequest.revealIndex,
     newRowsMarkerIndex: newRows.index,
+    readAloudIndex,
     typography,
     transcriptKey
   })
