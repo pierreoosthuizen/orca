@@ -98,3 +98,24 @@ Binding corrections applied:
 - `speech:getOpenAiApiKeyStatus` is no longer used by the player; it is kept for the settings pane.
 - The existing `openai-speech-synthesis.test.ts` was updated for the new signature (`synthesizeSpeech(args, voiceSettings)`).
 - The commit trailer names Claude Sonnet 5.5, the model that did this work, as you asked.
+
+## Amendment 2 (read replies automatically)
+
+Built on `770a494ba75` in `4b85d146e60` and `c6b1b7ec310`, merged into `main` as `5059db4dc69` (2026-12-31). Pierre ran it with real audio in the installed app the same day and marked it "Works": reply read at turn end, speech stops on an app switch, switch off after leaving the chat.
+
+### Checks
+
+- `pnpm check:changed --base=770a494ba75` in `orca-build`: 37 of 37 passed on `c6b1b7ec310`.
+- Throwaway browser fixture with simulated speech, focus and turns: 22 of 22 scenarios passed after the review fixes. The fixture was deleted.
+- Independent review (Opus): five findings, all fixed and confirmed closed. Its re-check found the host clock problem below.
+
+Not covered: the switch staying hidden in bot group rooms was checked by reading only. The host clock fix (`watchedItemId`) came after the last browser run and the last review.
+
+### Decisions
+
+- **Focus loss pauses, leaving the chat turns it off** (Pierre's choice). Native chats only, and nothing listens or sends automatically.
+- **A turn's key comes only from the turn itself**, never from the last drawn row, which could name an older reply.
+- **Wait for the drawn text.** Long replies draw in steps, so reading at turn end lost the ending. `data-native-chat-drawing` marks a reply that is still drawing.
+- **A turn seen running since the last refocus skips the `completedAt` comparison.** That time comes from the host, so a slow remote clock silenced replies that had just finished.
+- **Automatic reading never cuts off a manual one.** The reply it skips is not read later.
+- **`variant="chat-tool"` for the switch.** The design-system check rejects `aria-pressed:bg-accent` on `<Button>`. The app installed on 2026-12-31 was built from `4b85d146e60`, so the new colour arrives with the next build.

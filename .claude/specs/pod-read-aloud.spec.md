@@ -1,7 +1,7 @@
 # [POD-READ-ALOUD] Read aloud for chat replies — development specification
 
 **Source:** Pierre's request in the pod session, 2026-12-17, his answers to two intake rounds, and a Claude Desktop screenshot of its "Read aloud" row action · **Author:** pod · **Date:** 2026-12-17
-**Status:** accepted by Pierre 2026-12-17 (holder row only); Amendment 1 (AC-13 to AC-17) chosen by Pierre 2026-12-17; both panel-reviewed (first pass) with findings folded in; first build on feat/read-aloud, code-reviewed (Opus), fixes in 740cd045476; Amendment 2 (AC-18 to AC-24) requested by Pierre 2026-12-31 through Forge (REQ-forge-auto-read-aloud-2026-12-31)
+**Status:** accepted by Pierre 2026-12-17 (holder row only); Amendment 1 (AC-13 to AC-17) chosen by Pierre 2026-12-17; both panel-reviewed (first pass) with findings folded in; first build on feat/read-aloud, code-reviewed (Opus), fixes in 740cd045476; Amendment 2 (AC-18 to AC-24) requested by Pierre 2026-12-31 through Forge (REQ-forge-auto-read-aloud-2026-12-31), built and merged in 5059db4dc69, tested by Pierre with real audio 2026-12-31
 
 ## 1. Summary & intent
 
